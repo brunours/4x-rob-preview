@@ -28,7 +28,6 @@
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-    touch-action: none;
 }
 
 body {
@@ -48,6 +47,8 @@ body {
 }
 
 #gameCanvas {
+    /* The map owns its gestures; panels and dialogs keep native scrolling. */
+    touch-action: none;
     position: absolute;
     top: 0;
     left: 0;
@@ -497,6 +498,8 @@ body {
     z-index: 50;
     overflow-y: auto;
     overflow-x: hidden;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
 }
 
 .unified-header {
