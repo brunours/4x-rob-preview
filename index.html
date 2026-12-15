@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>4X Space Conquest | Touch Playtest</title>
+    <style>/*
+ * 4X SPACE CONQUEST - STYLESHEET
+ * Version: 2.0.11
+ *
+ * Complete styling for the 4X space strategy game including:
+ * - Layout and responsive design
+ * - Button styles and animations
+ * - Canvas and UI overlays
+ * - Battle dialog styling
+ * - Influence zone toggle button
+ * - Version display
+ * - Responsive launch menu (v2.0.11)
+ *   - 4-container layout for PC/tablet
+ *   - Portrait mode with sticky action buttons at top
+ *   - Saved games More/Show Less functionality
+ */
+
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+}
+
+body {
+    background: #000;
+    color: #fff;
+    font-family: 'Exo 2', sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#gameContainer {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#gameCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Start Screen */
+#startScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 20%, #0a1628 0%, #050a12 50%, #000 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+#startScreen h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 8vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #00f0ff, #0080ff, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 60px rgba(0, 240, 255, 0.5);
+    margin-bottom: 10px;
+    letter-spacing: 4px;
+}
+
+#startScreen .subtitle {
+    font-size: clamp(0.8rem, 3vw, 1.2rem);
+    color: #667;
+    margin-bottom: 40px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+}
+
+.menu-section {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.menu-section h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #0af;
+    margin-bottom: 15px;
+    letter-spacing: 3px;
+}
+
+.option-group {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.option-btn {
+    padding: 15px 25px;
+    background: rgba(0, 170, 255, 0.1);
+    border: 2px solid rgba(0, 170, 255, 0.3);
+    border-radius: 8px;
+    color: #0af;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 100px;
+}
+
+.option-btn:hover, .option-btn.selected {
+    background: rgba(0, 170, 255, 0.3);
+    border-color: #0af;
+    box-shadow: 0 0 30px rgba(0, 170, 255, 0.4);
+    transform: scale(1.05);
+}
+
+.option-btn.selected {
+    background: rgba(0, 170, 255, 0.4);
+    color: #fff;
+}
+
+.difficulty-easy { border-color: rgba(0, 255, 136, 0.3); color: #0f8; }
+.difficulty-easy:hover, .difficulty-easy.selected { 
+    border-color: #0f8; 
+    background: rgba(0, 255, 136, 0.3);
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+}
+
+.difficulty-medium { border-color: rgba(255, 200, 0, 0.3); color: #fc0; }
+.difficulty-medium:hover, .difficulty-medium.selected { 
+    border-color: #fc0; 
+    background: rgba(255, 200, 0, 0.3);
+    box-shadow: 0 0 30px rgba(255, 200, 0, 0.4);
+}
+
+.difficulty-hard { border-color: rgba(255, 68, 68, 0.3); color: #f44; }
+.difficulty-hard:hover, .difficulty-hard.selected { 
+    border-color: #f44; 
+    background: rgba(255, 68, 68, 0.3);
+    box-shadow: 0 0 30px rgba(255, 68, 68, 0.4);
+}
+
+#startBtn {
+    margin-top: 30px;
+    padding: 20px 60px;
+    background: linear-gradient(135deg, #0080ff, #00f0ff);
+    border: none;
+    border-radius: 12px;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 3px;
+}
+
+#startBtn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 50px rgba(0, 240, 255, 0.6);
+}
+
+/* Color Picker */
+.color-picker {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.color-tile {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.color-tile:hover {
+    transform: scale(1.15);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+}
+
+.color-tile.selected {
+    border-color: #0ff;
+    border-width: 4px;
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+}
+
+.color-tile.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.color-tile.disabled::before,
+.color-tile.disabled::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 70px;
+    height: 3px;
+    background: #ff0000;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.color-tile.disabled::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Transparency Slider */
+.slider-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 20px;
+}
+
+#transparencySlider {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, rgba(0, 150, 255, 0.1), rgba(0, 150, 255, 0.5));
+    outline: none;
+    -webkit-appearance: none;
+}
+
+#transparencySlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0ff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+#transparencySlider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+}
+
+#transparencySlider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0ff;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+#transparencySlider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #888;
+    font-family: 'Exo 2', sans-serif;
+}
+
+#transparencyValue {
+    color: #0ff;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Game UI */
+#ui {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(5, 15, 30, 0.95);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    backdrop-filter: blur(10px);
+    display: none;
+    flex-direction: column;
+    width: 20%;
+    min-width: 280px;
+    max-width: 400px;
+    z-index: 50;
+}
+
+.resources-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+}
+
+.resource {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(30, 40, 60, 0.8);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.resource-icon {
+    font-size: 1rem;
+}
+
+.resource.energy { border-left: 3px solid #ff0; }
+.resource.minerals { border-left: 3px solid #888; }
+.resource.food { border-left: 3px solid #0f0; }
+.resource.score { border-left: 3px solid #0af; }
+
+#turnInfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background: rgba(0, 170, 255, 0.1);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 170, 255, 0.2);
+}
+
+#turnInfo span {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+}
+
+#endTurnBtn {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #0080ff, #00c0ff);
+    border: none;
+    border-radius: 6px;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#endTurnBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0, 200, 255, 0.5);
+}
+
+#influenceToggleBtn {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-left: 10px;
+}
+
+#influenceToggleBtn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+#influenceToggleBtn.active {
+    background: rgba(0, 170, 255, 0.3);
+    border-color: rgba(0, 170, 255, 0.5);
+    box-shadow: 0 0 15px rgba(0, 170, 255, 0.4);
+}
+
+#settingsBtn {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-left: 10px;
+}
+
+#settingsBtn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+/* Settings Overlay */
+#settingsOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+#settingsOverlay.active {
+    display: flex;
+}
+
+.settings-panel {
+    background: rgba(5, 15, 30, 0.98);
+    border: 2px solid rgba(0, 170, 255, 0.5);
+    border-radius: 15px;
+    padding: 30px;
+    min-width: 400px;
+    max-width: 90%;
+    box-shadow: 0 0 30px rgba(0, 170, 255, 0.3);
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    border-bottom: 1px solid rgba(0, 170, 255, 0.3);
+    padding-bottom: 15px;
+}
+
+.settings-header h2 {
+    font-family: 'Orbitron', monospace;
+    color: #0af;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.setting-item {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.setting-item h3 {
+    font-family: 'Orbitron', monospace;
+    color: #fff;
+    margin: 0 0 15px 0;
+    font-size: 1rem;
+}
+
+/* Action Buttons Container */
+/* Unified Panel */
+#unifiedPanel {
+    position: absolute;
+    top: 160px;
+    left: 10px;
+    width: 20%;
+    min-width: 280px;
+    max-width: 400px;
+    max-height: calc(100vh - 180px);
+    background: rgba(5, 15, 30, 0.98);
+    border: 1px solid rgba(0, 170, 255, 0.4);
+    border-radius: 12px;
+    padding: 15px;
+    display: none;
+    z-index: 50;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.unified-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.unified-header .planet-name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #0f8;
+}
+
+.section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 170, 255, 0.3), transparent);
+    margin: 20px 0;
+}
+
+.fleet-section h3,
+.shipyard-section h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #0af;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+
+.shipyard-section h3 {
+    color: #fc0;
+}
+
+/* Two-column layout for ship lists */
+#fleetContent {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* Shipyard uses flex column layout to keep build options and queue separate */
+#shipyardContent {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#fleetContent .ship-row {
+    grid-column: span 1;
+    padding: 6px;
+    font-size: 0.85rem;
+}
+
+#fleetContent .ship-info {
+    gap: 4px;
+}
+
+#fleetContent .ship-count {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+}
+
+/* Fleet Panel */
+#fleetPanel {
+    position: absolute;
+    top: 360px;
+    left: 20px;
+    width: 320px;
+    height: 250px;
+    max-width: calc(100vw - 40px);
+    background: rgba(5, 15, 30, 0.98);
+    border: 1px solid rgba(0, 170, 255, 0.4);
+    border-radius: 12px;
+    padding: 15px;
+    padding-right: 25px;
+    display: none;
+    z-index: 60;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+#fleetPanel::-webkit-scrollbar {
+    width: 6px;
+    background: rgba(0, 170, 255, 0.1);
+    border-radius: 3px;
+}
+
+#fleetPanel::-webkit-scrollbar-track {
+    background: rgba(0, 170, 255, 0.1);
+    border-radius: 3px;
+}
+
+#fleetPanel::-webkit-scrollbar-thumb {
+    background: rgba(0, 170, 255, 0.6);
+    border-radius: 3px;
+    min-height: 40px;
+}
+
+/* Custom scroll track visible element for iOS */
+.scroll-track {
+    position: absolute;
+    top: 50px;
+    right: 6px;
+    width: 20px;
+    bottom: 15px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    z-index: 10;
+    touch-action: none;
+    cursor: pointer;
+}
+
+.scroll-thumb {
+    position: absolute;
+    top: 0;
+    left: 6px;
+    width: 8px;
+    min-height: 40px;
+    background: rgba(0, 170, 255, 0.7);
+    border-radius: 4px;
+    touch-action: none;
+    cursor: grab;
+}
+
+.scroll-thumb:active {
+    cursor: grabbing;
+    background: rgba(0, 170, 255, 1);
+}
+
+#planetPanel .scroll-thumb {
+    background: rgba(0, 255, 136, 0.7);
+}
+
+#planetPanel .scroll-thumb:active {
+    background: rgba(0, 255, 136, 1);
+}
+
+/* Shipyard Button */
+.shipyard-btn {
+    border-color: rgba(255, 200, 0, 0.5) !important;
+    color: #fc0 !important;
+}
+
+.shipyard-btn:hover {
+    background: rgba(255, 200, 0, 0.2) !important;
+    box-shadow: 0 0 30px rgba(255, 200, 0, 0.4) !important;
+}
+
+/* Shipyard Panel */
+#shipyardPanel {
+    position: absolute;
+    top: 620px;
+    left: 20px;
+    width: 320px;
+    height: 250px;
+    max-width: calc(100vw - 40px);
+    background: rgba(5, 15, 30, 0.98);
+    border: 1px solid rgba(255, 200, 0, 0.4);
+    border-radius: 12px;
+    padding: 15px;
+    padding-right: 25px;
+    display: none;
+    z-index: 50;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+#shipyardPanel .scroll-track {
+    top: 50px;
+}
+
+#shipyardPanel .scroll-thumb {
+    background: rgba(255, 200, 0, 0.7);
+}
+
+#shipyardPanel::-webkit-scrollbar {
+    width: 6px;
+    background: rgba(255, 200, 0, 0.1);
+    border-radius: 3px;
+}
+
+#shipyardPanel::-webkit-scrollbar-thumb {
+    background: rgba(255, 200, 0, 0.6);
+    border-radius: 3px;
+}
+
+/* Fleet Tabs */
+.fleet-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 170, 255, 0.2);
+    padding-bottom: 10px;
+}
+
+.fleet-tab {
+    flex: 1;
+    padding: 8px 12px;
+    background: rgba(0, 170, 255, 0.1);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 6px;
+    color: #0af;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.fleet-tab:hover {
+    background: rgba(0, 170, 255, 0.2);
+}
+
+.fleet-tab.active {
+    background: rgba(0, 170, 255, 0.3);
+    border-color: #0af;
+    color: #fff;
+}
+
+.fleet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0, 170, 255, 0.2);
+}
+
+.fleet-header h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: #0af;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-btn:hover {
+    color: #f44;
+}
+
+.fleet-planet {
+    margin-bottom: 15px;
+    padding: 10px;
+    background: rgba(30, 40, 60, 0.5);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 170, 255, 0.1);
+}
+
+.fleet-planet-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #0f8;
+    margin-bottom: 8px;
+}
+
+.ship-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px;
+    margin: 4px 0;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.ship-row:hover {
+    background: rgba(0, 170, 255, 0.1);
+    border-color: rgba(0, 170, 255, 0.3);
+}
+
+.ship-row.selected {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: rgba(168, 85, 247, 0.5);
+}
+
+.ship-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ship-health {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 80px;
+}
+
+.health-bar {
+    width: 40px;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.health-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.health-text {
+    font-size: 0.7rem;
+    color: #aaa;
+    min-width: 30px;
+}
+
+.ship-count {
+    background: rgba(0, 170, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.send-btn {
+    padding: 6px 12px;
+    background: rgba(168, 85, 247, 0.3);
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    border-radius: 4px;
+    color: #a855f7;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.send-btn:hover {
+    background: rgba(168, 85, 247, 0.5);
+    color: #fff;
+}
+
+/* Individual ship selection */
+.ship-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    margin: 3px 0;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.ship-item:hover {
+    background: rgba(0, 170, 255, 0.1);
+    border-color: rgba(0, 170, 255, 0.3);
+}
+
+.ship-item.selected {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: rgba(168, 85, 247, 0.5);
+}
+
+.ship-item .ship-icon {
+    font-size: 1.1rem;
+}
+
+.ship-item .ship-hp {
+    font-size: 0.7rem;
+    color: #0f8;
+    background: rgba(0, 255, 136, 0.1);
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+.ship-item .ship-hp.damaged {
+    color: #fc0;
+    background: rgba(255, 200, 0, 0.1);
+}
+
+.ship-item .ship-hp.critical {
+    color: #f44;
+    background: rgba(255, 68, 68, 0.1);
+}
+
+.fleet-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 170, 255, 0.2);
+}
+
+.fleet-action-btn {
+    flex: 1;
+    padding: 10px;
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    border-radius: 6px;
+    color: #a855f7;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.fleet-action-btn:hover:not(:disabled) {
+    background: rgba(168, 85, 247, 0.4);
+    color: #fff;
+}
+
+.fleet-action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.select-all-btn {
+    padding: 4px 8px;
+    background: rgba(0, 170, 255, 0.2);
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    border-radius: 4px;
+    color: #0af;
+    font-size: 0.7rem;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.select-all-btn:hover {
+    background: rgba(0, 170, 255, 0.4);
+}
+
+/* Planet Panel */
+#planetPanel {
+    position: absolute;
+    top: 100px;
+    left: 20px;
+    width: 320px;
+    height: 250px;
+    max-width: calc(100vw - 40px);
+    background: rgba(5, 15, 30, 0.98);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    border-radius: 12px;
+    padding: 15px;
+    padding-right: 25px;
+    display: none;
+    z-index: 50;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Planet Panel Custom Scrollbar Track */
+#planetPanel::after {
+    content: '';
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 6px;
+    height: calc(100vh - 120px);
+    background: rgba(0, 255, 136, 0.2);
+    border-radius: 3px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+#planetPanel.show-scroll::after {
+    opacity: 1;
+}
+
+#planetPanel::-webkit-scrollbar {
+    width: 6px;
+    background: rgba(0, 255, 136, 0.1);
+    border-radius: 3px;
+}
+
+#planetPanel::-webkit-scrollbar-track {
+    background: rgba(0, 255, 136, 0.1);
+    border-radius: 3px;
+}
+
+#planetPanel::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 136, 0.6);
+    border-radius: 3px;
+    min-height: 40px;
+}
+
+/* Ensure scrollable on iOS */
+@supports (-webkit-touch-callout: none) {
+    #planetPanel, #fleetPanel {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* Scroll fade indicators */
+.scroll-container {
+    position: relative;
+}
+
+.scroll-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 8px;
+    height: 30px;
+    background: linear-gradient(transparent, rgba(5, 15, 30, 0.95));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.has-scroll .scroll-indicator {
+    opacity: 1;
+}
+
+/* Force visible scrollbar on touch devices */
+@media (pointer: coarse) {
+    #planetPanel, #fleetPanel {
+        scrollbar-width: auto;
+    }
+    
+    #planetPanel::-webkit-scrollbar,
+    #fleetPanel::-webkit-scrollbar {
+        width: 12px;
+        display: block !important;
+        -webkit-appearance: none;
+    }
+    
+    #planetPanel::-webkit-scrollbar-thumb,
+    #fleetPanel::-webkit-scrollbar-thumb {
+        min-height: 50px;
+        border: 3px solid transparent;
+        background-clip: padding-box;
+    }
+}
+
+.planet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.planet-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+}
+
+.planet-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    padding: 8px;
+    background: rgba(30, 40, 60, 0.5);
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.stat-label {
+    color: #667;
+    font-size: 0.7rem;
+    margin-bottom: 2px;
+}
+
+/* Shipyard Section */
+.shipyard-section {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(0, 170, 255, 0.2);
+}
+
+.shipyard-section h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: #0af;
+    margin-bottom: 10px;
+}
+
+.build-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.build-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: rgba(30, 40, 60, 0.5);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.build-btn:hover:not(:disabled) {
+    background: rgba(0, 170, 255, 0.2);
+    border-color: rgba(0, 170, 255, 0.5);
+}
+
+.build-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.build-cost {
+    font-size: 0.7rem;
+    color: #888;
+}
+
+/* Build Queue */
+.build-queue {
+    margin-top: 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.build-queue h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: #a855f7;
+    margin-bottom: 8px;
+}
+
+.queue-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 80px;
+    overflow-y: auto;
+}
+
+.queue-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: rgba(168, 85, 247, 0.15);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 4px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+.queue-cancel {
+    background: none;
+    border: none;
+    color: #f44;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0;
+    line-height: 1;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.queue-cancel:hover {
+    opacity: 1;
+}
+
+/* Notifications */
+#notifications {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 70;
+    pointer-events: none;
+}
+
+.notification {
+    background: rgba(5, 15, 30, 0.95);
+    border: 1px solid rgba(0, 170, 255, 0.5);
+    border-radius: 8px;
+    padding: 15px 25px;
+    margin-bottom: 10px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    animation: notifyIn 0.3s ease, notifyOut 0.3s ease 2.7s;
+    opacity: 0;
+}
+
+@keyframes notifyIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes notifyOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Victory/Defeat Screen */
+#gameOverScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+#gameOverScreen h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 10vw, 5rem);
+    margin-bottom: 20px;
+}
+
+#gameOverScreen.victory h1 {
+    background: linear-gradient(135deg, #0f8, #0af);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#gameOverScreen.defeat h1 {
+    background: linear-gradient(135deg, #f44, #f80);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#gameOverScreen p {
+    font-size: 1.2rem;
+    color: #888;
+    margin-bottom: 40px;
+}
+
+#restartBtn {
+    padding: 15px 40px;
+    background: linear-gradient(135deg, #0080ff, #00f0ff);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Zoom indicator */
+#zoomIndicator {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    padding: 8px 15px;
+    background: rgba(5, 15, 30, 0.8);
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    border-radius: 6px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: #0af;
+    display: none;
+    z-index: 50;
+}
+
+#versionDisplay {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.5rem;
+    color: rgba(255, 255, 255, 0.3);
+    z-index: 40;
+    pointer-events: none;
+}
+
+/* Selecting destination mode */
+.selecting-destination #gameCanvas {
+    cursor: crosshair;
+}
+
+.selecting-destination .destination-hint {
+    display: block !important;
+}
+
+#destinationHint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 15px 30px;
+    background: rgba(168, 85, 247, 0.9);
+    border-radius: 10px;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    display: none;
+    z-index: 55;
+    pointer-events: none;
+}
+
+/* Battle Dialog */
+#battleDialog {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(5, 15, 30, 0.98);
+    border: 2px solid rgba(255, 68, 68, 0.8);
+    border-radius: 16px;
+    padding: 25px;
+    display: none;
+    z-index: 100;
+    min-width: 320px;
+    box-shadow: 0 0 50px rgba(255, 68, 68, 0.4);
+}
+
+#battleDialog h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    color: #f44;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.battle-info {
+    background: rgba(30, 40, 60, 0.5);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.battle-info p {
+    margin: 8px 0;
+    font-size: 0.9rem;
+}
+
+.battle-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.battle-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.battle-btn.fight {
+    background: linear-gradient(135deg, #f44, #ff8800);
+    color: #fff;
+}
+
+.battle-btn.fight:hover {
+    box-shadow: 0 0 30px rgba(255, 68, 68, 0.6);
+    transform: scale(1.05);
+}
+
+.battle-btn.withdraw {
+    background: rgba(100, 100, 100, 0.5);
+    border: 1px solid #666;
+    color: #aaa;
+}
+
+.battle-btn.withdraw:hover {
+    background: rgba(100, 100, 100, 0.8);
+    color: #fff;
+}
+
+/* Battle Results Dialog */
+#battleResultsDialog {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(5, 15, 30, 0.98);
+    border: 2px solid rgba(0, 255, 136, 0.8);
+    border-radius: 16px;
+    padding: 30px;
+    display: none;
+    z-index: 101;
+    min-width: 500px;
+    max-width: 700px;
+    box-shadow: 0 0 50px rgba(0, 255, 136, 0.4);
+}
+
+#battleResultsDialog h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    color: #0f8;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.battle-summary {
+    text-align: center;
+    font-size: 1rem;
+    color: #aaa;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.casualties-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.casualty-side {
+    background: rgba(30, 40, 60, 0.5);
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.casualty-side h4 {
+    color: #0af;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(0, 170, 255, 0.3);
+    padding-bottom: 8px;
+}
+
+.casualty-stat {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 0.85rem;
+}
+
+.casualty-stat .stat-value {
+    color: #0f8;
+    font-weight: bold;
+}
+
+.damaged-ships {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+}
+
+.damaged-ships strong {
+    color: #fa0;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.damaged-ships div {
+    margin: 4px 0;
+    padding-left: 10px;
+    color: #aaa;
+}
+
+.battle-results-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #0f8, #0c6);
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.battle-results-btn:hover {
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+    transform: scale(1.02);
+}
+
+/* Toggle Switch */
+.toggle-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(100, 100, 100, 0.4);
+    transition: 0.4s;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background-color: rgba(0, 170, 255, 0.6);
+    border-color: rgba(0, 170, 255, 0.8);
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(30px);
+    background-color: #0af;
+    box-shadow: 0 0 10px rgba(0, 170, 255, 0.6);
+}
+
+.toggle-container span {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+}
+
+/* ============================================
+   AUTH SCREEN STYLES
+   ============================================ */
+#authScreen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 20%, #0a1628 0%, #050a12 50%, #000 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+#authScreen h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 8vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #00f0ff, #0080ff, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 60px rgba(0, 240, 255, 0.5);
+    margin-bottom: 10px;
+    letter-spacing: 4px;
+}
+
+#authScreen .subtitle {
+    font-size: clamp(0.8rem, 3vw, 1.2rem);
+    color: #667;
+    margin-bottom: 40px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 0 20px;
+}
+
+.auth-form {
+    background: rgba(5, 15, 30, 0.95);
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 20px;
+}
+
+.auth-form h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    color: #0af;
+    margin-bottom: 25px;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    background: rgba(30, 40, 60, 0.8);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #0af;
+    box-shadow: 0 0 15px rgba(0, 170, 255, 0.3);
+}
+
+.form-group input::placeholder {
+    color: #667;
+}
+
+.auth-error {
+    color: #f44;
+    font-size: 0.85rem;
+    margin-bottom: 15px;
+    min-height: 20px;
+    text-align: center;
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #0080ff, #00f0ff);
+    border: none;
+    border-radius: 8px;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
+
+.auth-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+}
+
+.auth-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+.auth-switch a {
+    color: #0af;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.auth-switch a:hover {
+    color: #0ff;
+    text-decoration: underline;
+}
+
+/* Password Reset Styles */
+.forgot-password {
+    text-align: right;
+    margin-top: -5px;
+    margin-bottom: 15px;
+    font-size: 0.85rem;
+}
+
+.forgot-password a {
+    color: #0af;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.forgot-password a:hover {
+    color: #0ff;
+    text-decoration: underline;
+}
+
+.form-hint {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.auth-success {
+    color: #0f8;
+    font-size: 0.85rem;
+    margin-bottom: 15px;
+    min-height: 20px;
+    text-align: center;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    margin: 25px 0;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.auth-divider span {
+    padding: 0 15px;
+    color: #667;
+    font-size: 0.9rem;
+}
+
+.guest-btn {
+    width: 100%;
+    padding: 15px;
+    background: rgba(100, 100, 100, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #aaa;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
+
+.guest-btn:hover {
+    background: rgba(100, 100, 100, 0.5);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+.guest-note {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: #555;
+}
+
+/* ============================================
+   START SCREEN HEADER & USER INFO
+   ============================================ */
+.start-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.start-header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 8vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #00f0ff, #0080ff, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 60px rgba(0, 240, 255, 0.5);
+    margin-bottom: 10px;
+    letter-spacing: 4px;
+}
+
+.start-header .subtitle {
+    font-size: clamp(0.8rem, 3vw, 1.2rem);
+    color: #667;
+    margin-bottom: 20px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    font-size: 0.9rem;
+    color: #0af;
+}
+
+.logout-btn {
+    padding: 6px 15px;
+    background: rgba(255, 68, 68, 0.2);
+    border: 1px solid rgba(255, 68, 68, 0.4);
+    border-radius: 5px;
+    color: #f66;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.logout-btn:hover {
+    background: rgba(255, 68, 68, 0.4);
+    color: #fff;
+}
+
+/* ============================================
+   SAVED GAMES SECTION
+   ============================================ */
+.saved-games-section {
+    max-width: 600px;
+    margin: 0 auto 30px;
+}
+
+.saved-games-list {
+    max-height: 200px;
+    overflow-y: auto;
+    background: rgba(5, 15, 30, 0.8);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.saved-games-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.saved-games-list::-webkit-scrollbar-thumb {
+    background: rgba(0, 170, 255, 0.5);
+    border-radius: 3px;
+}
+
+.saved-game-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    background: rgba(30, 40, 60, 0.5);
+    border: 1px solid rgba(0, 170, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+}
+
+.saved-game-item:last-child {
+    margin-bottom: 0;
+}
+
+.saved-game-item:hover {
+    background: rgba(30, 40, 60, 0.8);
+    border-color: rgba(0, 170, 255, 0.3);
+}
+
+.saved-game-info {
+    flex: 1;
+}
+
+.saved-game-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #0af;
+    margin-bottom: 4px;
+}
+
+.saved-game-details {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+.saved-game-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.resume-btn {
+    padding: 8px 16px;
+    background: rgba(0, 255, 136, 0.2);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    border-radius: 5px;
+    color: #0f8;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.resume-btn:hover {
+    background: rgba(0, 255, 136, 0.4);
+    color: #fff;
+}
+
+.delete-save-btn {
+    padding: 8px 12px;
+    background: rgba(255, 68, 68, 0.2);
+    border: 1px solid rgba(255, 68, 68, 0.4);
+    border-radius: 5px;
+    color: #f66;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-save-btn:hover {
+    background: rgba(255, 68, 68, 0.4);
+    color: #fff;
+}
+
+.no-saves {
+    text-align: center;
+    color: #555;
+    font-size: 0.9rem;
+    padding: 20px;
+}
+
+.new-game-divider {
+    display: flex;
+    align-items: center;
+    max-width: 600px;
+    margin: 30px auto;
+}
+
+.new-game-divider::before,
+.new-game-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 170, 255, 0.4), transparent);
+}
+
+.new-game-divider span {
+    padding: 0 20px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #0af;
+    letter-spacing: 2px;
+}
+
+/* ============================================
+   LEADERBOARD BUTTON
+   ============================================ */
+.leaderboard-btn {
+    padding: 15px 30px;
+    background: rgba(168, 85, 247, 0.2);
+    border: 2px solid rgba(168, 85, 247, 0.4);
+    border-radius: 10px;
+    color: #a855f7;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
+
+.leaderboard-btn:hover {
+    background: rgba(168, 85, 247, 0.4);
+    border-color: #a855f7;
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.4);
+    color: #fff;
+}
+
+/* ============================================
+   OVERLAY PANEL (shared styles)
+   ============================================ */
+.overlay-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.panel-content {
+    background: rgba(5, 15, 30, 0.98);
+    border: 2px solid rgba(0, 170, 255, 0.5);
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 0 50px rgba(0, 170, 255, 0.3);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 170, 255, 0.3);
+}
+
+.panel-header h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    color: #0af;
+    margin: 0;
+}
+
+/* ============================================
+   LEADERBOARD PANEL
+   ============================================ */
+.leaderboard-content {
+    width: 500px;
+}
+
+.leaderboard-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.leaderboard-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: rgba(0, 170, 255, 0.1);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 8px;
+    color: #0af;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.leaderboard-tab:hover {
+    background: rgba(0, 170, 255, 0.2);
+}
+
+.leaderboard-tab.active {
+    background: rgba(0, 170, 255, 0.3);
+    border-color: #0af;
+    color: #fff;
+}
+
+.leaderboard-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.leaderboard-entry {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    background: rgba(30, 40, 60, 0.5);
+    border: 1px solid rgba(0, 170, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.leaderboard-entry:hover {
+    background: rgba(30, 40, 60, 0.8);
+    border-color: rgba(0, 170, 255, 0.4);
+}
+
+.leaderboard-rank {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #fc0;
+    width: 40px;
+    text-align: center;
+}
+
+.leaderboard-rank.gold { color: #ffd700; }
+.leaderboard-rank.silver { color: #c0c0c0; }
+.leaderboard-rank.bronze { color: #cd7f32; }
+
+.leaderboard-player {
+    flex: 1;
+    margin-left: 15px;
+}
+
+.leaderboard-player-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #fff;
+}
+
+.leaderboard-player-details {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 2px;
+}
+
+.leaderboard-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    color: #0f8;
+}
+
+.leaderboard-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #555;
+    margin-top: 15px;
+    font-style: italic;
+}
+
+.loading {
+    text-align: center;
+    color: #888;
+    padding: 40px;
+}
+
+/* Leaderboard Difficulty Sections */
+.leaderboard-difficulty-section {
+    margin-bottom: 25px;
+}
+
+.leaderboard-difficulty-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.leaderboard-difficulty-header h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.leaderboard-difficulty-header.easy h3 { color: #0f8; }
+.leaderboard-difficulty-header.medium h3 { color: #fc0; }
+.leaderboard-difficulty-header.hard h3 { color: #f44; }
+
+.leaderboard-personal-best {
+    background: rgba(168, 85, 247, 0.1);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+}
+
+.leaderboard-personal-best .pb-label {
+    font-size: 0.7rem;
+    color: #a855f7;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.leaderboard-personal-best .pb-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.leaderboard-personal-best .pb-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    color: #0f8;
+}
+
+.leaderboard-personal-best .pb-details {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+.leaderboard-no-score {
+    color: #555;
+    font-size: 0.85rem;
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+}
+
+.leaderboard-global-header {
+    font-size: 0.75rem;
+    color: #0af;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 10px 0 8px 0;
+}
+
+.leaderboard-entry.compact {
+    padding: 8px 12px;
+    margin-bottom: 5px;
+}
+
+.leaderboard-entry.compact .leaderboard-rank {
+    font-size: 1rem;
+    width: 30px;
+}
+
+.leaderboard-entry.compact .leaderboard-player-name {
+    font-size: 0.85rem;
+}
+
+.leaderboard-entry.compact .leaderboard-player-details {
+    font-size: 0.7rem;
+}
+
+.leaderboard-entry.compact .leaderboard-score {
+    font-size: 0.95rem;
+}
+
+/* ============================================
+   MAP VIEWER MODAL
+   ============================================ */
+.map-viewer-content {
+    width: 700px;
+}
+
+.map-viewer-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: rgba(30, 40, 60, 0.5);
+    border-radius: 8px;
+}
+
+.map-viewer-stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-viewer-stat-label {
+    font-size: 0.7rem;
+    color: #888;
+    text-transform: uppercase;
+}
+
+.map-viewer-stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: #0af;
+}
+
+.map-viewer-container {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #000;
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#mapViewerCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+.map-viewer-controls {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.replay-btn {
+    padding: 15px 40px;
+    background: linear-gradient(135deg, #0f8, #0c6);
+    border: none;
+    border-radius: 8px;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
+
+.replay-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+}
+
+/* ============================================
+   DELETE CONFIRMATION DIALOG
+   ============================================ */
+.confirm-content {
+    width: 350px;
+    text-align: center;
+}
+
+.confirm-content h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    color: #f66;
+    margin-bottom: 15px;
+}
+
+.confirm-content p {
+    color: #888;
+    margin-bottom: 25px;
+}
+
+.confirm-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.confirm-btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.confirm-btn.danger {
+    background: linear-gradient(135deg, #f44, #ff6600);
+    color: #fff;
+}
+
+.confirm-btn.danger:hover {
+    box-shadow: 0 0 30px rgba(255, 68, 68, 0.5);
+    transform: scale(1.05);
+}
+
+.confirm-btn:not(.danger) {
+    background: rgba(100, 100, 100, 0.5);
+    border: 1px solid #666;
+    color: #aaa;
+}
+
+.confirm-btn:not(.danger):hover {
+    background: rgba(100, 100, 100, 0.8);
+    color: #fff;
+}
+
+/* ============================================
+   GAME OVER SCREEN ENHANCEMENTS
+   ============================================ */
+.game-over-score {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: rgba(30, 40, 60, 0.5);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.game-over-score .score-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    color: #0f8;
+}
+
+.game-over-score .score-label {
+    font-size: 0.9rem;
+    color: #888;
+    margin-top: 5px;
+}
+
+.game-over-score .final-score {
+    font-size: 1.2rem;
+    color: #ccc;
+    margin-bottom: 10px;
+}
+
+.game-over-score .final-turn {
+    font-size: 1rem;
+    color: #888;
+}
+
+.game-over-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.game-over-btn {
+    padding: 15px 40px;
+    min-width: 250px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.game-over-btn:not(.secondary) {
+    background: linear-gradient(135deg, #0080ff, #00f0ff);
+    color: #000;
+}
+
+.game-over-btn:not(.secondary):hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+}
+
+.game-over-btn.secondary {
+    background: rgba(100, 100, 100, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: #aaa;
+}
+
+.game-over-btn.secondary:hover {
+    background: rgba(100, 100, 100, 0.5);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+/* In-game Transparency Slider */
+#gameTransparencySlider {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, rgba(0, 150, 255, 0.1), rgba(0, 150, 255, 0.5));
+    outline: none;
+    -webkit-appearance: none;
+}
+
+#gameTransparencySlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0ff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+#gameTransparencySlider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+}
+
+#gameTransparencySlider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0ff;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+#gameTransparencyValue {
+    color: #0ff;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* ============================================
+   START SCREEN RESPONSIVE LAYOUT
+   ============================================ */
+
+/* Main container for start screen content */
+.start-screen-content {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 1200px;
+    width: 100%;
+    padding: 0 20px;
+    flex-wrap: wrap;
+}
+
+/* Container 1: Game Settings (Galaxy Size, AI Difficulty, Colors) */
+.settings-container {
+    flex: 1;
+    min-width: 360px;
+    max-width: 500px;
+    text-align: center;
+}
+
+/* Right side column containing saved games and extra settings */
+.right-side-column {
+    flex: 1;
+    min-width: 360px;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Container 2: Saved Games */
+.saved-games-container {
+    width: 100%;
+}
+
+.saved-games-container .saved-games-section {
+    margin: 0;
+    max-width: none;
+}
+
+.saved-games-container .saved-games-list {
+    max-height: none;
+    overflow: visible;
+}
+
+.saved-games-container .saved-games-list.collapsed {
+    max-height: none;
+    overflow: hidden;
+}
+
+/* More/Show Less button for saved games */
+.saved-games-more-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: rgba(0, 170, 255, 0.15);
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    border-radius: 6px;
+    color: #0af;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 1px;
+}
+
+.saved-games-more-btn:hover {
+    background: rgba(0, 170, 255, 0.3);
+    border-color: #0af;
+}
+
+/* Container 3: Extra Settings (Influence & Planet Names) */
+.extra-settings-container {
+    width: 100%;
+    text-align: center;
+}
+
+/* Container 4: Action Buttons */
+.action-buttons-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    margin-top: 10px;
+    width: 100%;
+}
+
+.action-buttons-container #startBtn {
+    margin-top: 0;
+}
+
+.action-buttons-container .leaderboard-btn {
+    padding: 20px 40px;
+    font-size: 1rem;
+}
+
+/* ============================================
+   PC/DESKTOP LAYOUT (min-width: 900px)
+   ============================================ */
+@media (min-width: 901px) {
+    #startScreen {
+        padding-top: 20px;
+        padding-bottom: 20px;
+        overflow-y: auto;
+    }
+
+    .start-screen-content {
+        flex-wrap: nowrap;
+    }
+
+    .settings-container {
+        flex: 0 0 auto;
+        width: 480px;
+    }
+
+    .right-side-column {
+        flex: 0 0 auto;
+        width: 480px;
+    }
+
+    .action-buttons-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(5, 10, 18, 0.98) 0%, rgba(5, 10, 18, 0.9) 80%, transparent 100%);
+        padding: 25px 20px 20px;
+        margin-top: 0;
+        z-index: 10;
+    }
+
+    /* Add bottom padding to content to account for fixed buttons */
+    .start-screen-content {
+        padding-bottom: 100px;
+    }
+}
+
+/* ============================================
+   TABLET LANDSCAPE LAYOUT
+   ============================================ */
+@media (min-width: 768px) and (max-width: 900px) and (orientation: landscape),
+       (min-width: 900px) and (max-height: 600px) {
+    #startScreen {
+        padding: 10px 20px;
+        overflow-y: auto;
+    }
+
+    .start-header {
+        margin-bottom: 15px;
+    }
+
+    .start-header h1 {
+        font-size: 2rem;
+        margin-bottom: 5px;
+    }
+
+    .start-header .subtitle {
+        margin-bottom: 10px;
+    }
+
+    .start-screen-content {
+        flex-wrap: nowrap;
+        gap: 20px;
+    }
+
+    .settings-container {
+        flex: 1;
+        min-width: 280px;
+        max-width: 350px;
+    }
+
+    .right-side-column {
+        flex: 1;
+        min-width: 280px;
+        max-width: 320px;
+    }
+
+    .menu-section {
+        margin-bottom: 15px;
+    }
+
+    .menu-section h2 {
+        font-size: 0.75rem;
+        margin-bottom: 8px;
+    }
+
+    .option-btn {
+        padding: 10px 15px;
+        font-size: 0.75rem;
+        min-width: 80px;
+    }
+
+    .color-tile {
+        width: 35px;
+        height: 35px;
+    }
+
+    .action-buttons-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(5, 10, 18, 0.98) 0%, rgba(5, 10, 18, 0.9) 80%, transparent 100%);
+        padding: 15px 20px;
+        margin-top: 0;
+        z-index: 10;
+    }
+
+    .action-buttons-container #startBtn,
+    .action-buttons-container .leaderboard-btn {
+        padding: 12px 30px;
+        font-size: 0.9rem;
+    }
+
+    .start-screen-content {
+        padding-bottom: 80px;
+    }
+}
+
+/* ============================================
+   TABLET/MOBILE PORTRAIT LAYOUT
+   ============================================ */
+@media (max-width: 767px),
+       (max-width: 900px) and (orientation: portrait) {
+    #startScreen {
+        padding: 10px;
+        overflow-y: auto;
+        justify-content: flex-start;
+        padding-top: 10px;
+    }
+
+    .start-header {
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .start-header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+    }
+
+    .start-header .subtitle {
+        font-size: 0.7rem;
+        margin-bottom: 10px;
+        letter-spacing: 5px;
+    }
+
+    /* Fixed action buttons at top in portrait */
+    .action-buttons-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to bottom, rgba(5, 10, 18, 0.98) 0%, rgba(5, 10, 18, 0.9) 80%, transparent 100%);
+        padding: 10px 15px 20px;
+        margin-top: 0;
+        z-index: 100;
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    .action-buttons-container #startBtn,
+    .action-buttons-container .leaderboard-btn {
+        flex: 1;
+        padding: 12px 15px;
+        font-size: 0.85rem;
+    }
+
+    /* Add top padding to account for fixed buttons */
+    .start-header {
+        margin-top: 70px;
+    }
+
+    .start-screen-content {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 20px;
+    }
+
+    /* Reorder containers for portrait - saved games first */
+    .right-side-column {
+        order: -1;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .settings-container {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .extra-settings-container {
+        order: 1;
+    }
+
+    .menu-section {
+        margin-bottom: 15px;
+    }
+
+    .menu-section h2 {
+        font-size: 0.8rem;
+        margin-bottom: 10px;
+    }
+
+    .option-btn {
+        padding: 10px 18px;
+        font-size: 0.8rem;
+        min-width: 85px;
+    }
+
+    .option-group {
+        gap: 8px;
+    }
+
+    .color-tile {
+        width: 40px;
+        height: 40px;
+    }
+
+    .color-picker {
+        gap: 10px;
+    }
+
+    .saved-game-item {
+        padding: 10px 12px;
+        flex-wrap: wrap;
+    }
+
+    .save-actions {
+        width: 100%;
+        margin-top: 8px;
+        justify-content: flex-end;
+    }
+}
+
+/* ============================================
+   SMALL MOBILE SCREENS
+   ============================================ */
+@media (max-width: 400px) {
+    .start-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .option-btn {
+        padding: 8px 12px;
+        font-size: 0.75rem;
+        min-width: 70px;
+    }
+
+    .color-tile {
+        width: 35px;
+        height: 35px;
+    }
+
+    .action-buttons-container #startBtn,
+    .action-buttons-container .leaderboard-btn {
+        padding: 10px 12px;
+        font-size: 0.75rem;
+    }
+}
+
+/* ============================================
+   EDIT NICKNAME BUTTON & DIALOG
+   ============================================ */
+.edit-nickname-btn {
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0.7;
+}
+
+.edit-nickname-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Nickname edit dialog styling */
+#nicknameEditDialog .panel-content {
+    border-color: rgba(0, 170, 255, 0.5);
+}
+
+#nicknameEditDialog h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    color: #0af;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+#nicknameInput {
+    width: 100%;
+    padding: 12px 15px;
+    background: rgba(30, 40, 60, 0.8);
+    border: 1px solid rgba(0, 170, 255, 0.3);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 1rem;
+    text-align: center;
+}
+
+#nicknameInput:focus {
+    outline: none;
+    border-color: #0af;
+    box-shadow: 0 0 15px rgba(0, 170, 255, 0.3);
+}
+
+/* Save info display adjustments */
+.save-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.save-turn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #0af;
+}
+
+.save-details {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: capitalize;
+}
+
+.save-date {
+    font-size: 0.7rem;
+    color: #555;
+}
+
+.save-stats {
+    display: flex;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: #aaa;
+}
+
+.save-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.delete-btn {
+    padding: 6px 10px;
+    background: rgba(255, 68, 68, 0.2);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    border-radius: 5px;
+    color: #f66;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-btn:hover {
+    background: rgba(255, 68, 68, 0.4);
+    color: #fff;
+}
+
+/* ============================================
+   SHIP GROUPS (Fleet Panel)
+   ============================================ */
+.ship-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ship-group:hover {
+    background: rgba(0, 170, 255, 0.15);
+    border-color: rgba(0, 170, 255, 0.4);
+}
+
+.ship-group.has-selection {
+    background: rgba(168, 85, 247, 0.15);
+    border-color: rgba(168, 85, 247, 0.4);
+}
+
+.ship-group.has-selection:hover {
+    background: rgba(168, 85, 247, 0.25);
+    border-color: rgba(168, 85, 247, 0.6);
+}
+
+.ship-group.enemy {
+    opacity: 0.6;
+    cursor: default;
+    border-color: rgba(255, 68, 68, 0.3);
+}
+
+.ship-group-icon {
+    font-size: 1.4rem;
+    min-width: 30px;
+    text-align: center;
+}
+
+.ship-group-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.ship-group-name {
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+.ship-group-counts {
+    display: flex;
+    gap: 8px;
+    font-size: 0.75rem;
+    margin-top: 2px;
+}
+
+.available-count {
+    color: #888;
+}
+
+.selected-count {
+    color: #a855f7;
+    font-weight: 600;
+}
+
+.enemy-count {
+    color: #f66;
+}
+
+#authScreen .auth-form, #authScreen .auth-divider {display:none!important}</style>
+    <script>// https://github.com/d3/d3-delaunay v6.0.6 Copyright 2018-2026 Observable, Inc., 2021 Mapbox
+!function(t,i){"object"==typeof exports&&"undefined"!=typeof module?i(exports):"function"==typeof define&&define.amd?define(["exports"],i):i((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,function(t){"use strict";const i=134217729;function e(t,i,e,n,s){let l,h,r,o,a=i[0],c=n[0],u=0,f=0;c>a==c>-a?(l=a,a=i[++u]):(l=c,c=n[++f]);let _=0;if(u<t&&f<e)for(c>a==c>-a?(h=a+l,r=l-(h-a),a=i[++u]):(h=c+l,r=l-(h-c),c=n[++f]),l=h,0!==r&&(s[_++]=r);u<t&&f<e;)c>a==c>-a?(h=l+a,o=h-l,r=l-(h-o)+(a-o),a=i[++u]):(h=l+c,o=h-l,r=l-(h-o)+(c-o),c=n[++f]),l=h,0!==r&&(s[_++]=r);for(;u<t;)h=l+a,o=h-l,r=l-(h-o)+(a-o),a=i[++u],l=h,0!==r&&(s[_++]=r);for(;f<e;)h=l+c,o=h-l,r=l-(h-o)+(c-o),c=n[++f],l=h,0!==r&&(s[_++]=r);return 0===l&&0!==_||(s[_++]=l),_}function n(t){return new Float64Array(t)}const s=n(4),l=n(8),h=n(12),r=n(16),o=n(4);function a(t,n,a,c,u,f){const _=(n-f)*(a-u),g=(t-u)*(c-f),d=_-g,y=Math.abs(_+g);return Math.abs(d)>=33306690738754716e-32*y?d:-function(t,n,a,c,u,f,_){let g,d,y,m,x,p,w,v,b,T,M,A,k,S,$,P,I,z;const F=t-u,U=a-u,L=n-f,K=c-f;S=F*K,p=i*F,w=p-(p-F),v=F-w,p=i*K,b=p-(p-K),T=K-b,$=v*T-(S-w*b-v*b-w*T),P=L*U,p=i*L,w=p-(p-L),v=L-w,p=i*U,b=p-(p-U),T=U-b,I=v*T-(P-w*b-v*b-w*T),M=$-I,x=$-M,s[0]=$-(M+x)+(x-I),A=S+M,x=A-S,k=S-(A-x)+(M-x),M=k-P,x=k-M,s[1]=k-(M+x)+(x-P),z=A+M,x=z-A,s[2]=A-(z-x)+(M-x),s[3]=z;let j=function(t,i){let e=i[0];for(let n=1;n<t;n++)e+=i[n];return e}(4,s),H=22204460492503146e-32*_;if(j>=H||-j>=H)return j;if(x=t-F,g=t-(F+x)+(x-u),x=a-U,y=a-(U+x)+(x-u),x=n-L,d=n-(L+x)+(x-f),x=c-K,m=c-(K+x)+(x-f),0===g&&0===d&&0===y&&0===m)return j;if(H=11093356479670487e-47*_+33306690738754706e-32*Math.abs(j),j+=F*m+K*g-(L*y+U*d),j>=H||-j>=H)return j;S=g*K,p=i*g,w=p-(p-g),v=g-w,p=i*K,b=p-(p-K),T=K-b,$=v*T-(S-w*b-v*b-w*T),P=d*U,p=i*d,w=p-(p-d),v=d-w,p=i*U,b=p-(p-U),T=U-b,I=v*T-(P-w*b-v*b-w*T),M=$-I,x=$-M,o[0]=$-(M+x)+(x-I),A=S+M,x=A-S,k=S-(A-x)+(M-x),M=k-P,x=k-M,o[1]=k-(M+x)+(x-P),z=A+M,x=z-A,o[2]=A-(z-x)+(M-x),o[3]=z;const E=e(4,s,4,o,l);S=F*m,p=i*F,w=p-(p-F),v=F-w,p=i*m,b=p-(p-m),T=m-b,$=v*T-(S-w*b-v*b-w*T),P=L*y,p=i*L,w=p-(p-L),v=L-w,p=i*y,b=p-(p-y),T=y-b,I=v*T-(P-w*b-v*b-w*T),M=$-I,x=$-M,o[0]=$-(M+x)+(x-I),A=S+M,x=A-S,k=S-(A-x)+(M-x),M=k-P,x=k-M,o[1]=k-(M+x)+(x-P),z=A+M,x=z-A,o[2]=A-(z-x)+(M-x),o[3]=z;const C=e(E,l,4,o,h);S=g*m,p=i*g,w=p-(p-g),v=g-w,p=i*m,b=p-(p-m),T=m-b,$=v*T-(S-w*b-v*b-w*T),P=d*y,p=i*d,w=p-(p-d),v=d-w,p=i*y,b=p-(p-y),T=y-b,I=v*T-(P-w*b-v*b-w*T),M=$-I,x=$-M,o[0]=$-(M+x)+(x-I),A=S+M,x=A-S,k=S-(A-x)+(M-x),M=k-P,x=k-M,o[1]=k-(M+x)+(x-P),z=A+M,x=z-A,o[2]=A-(z-x)+(M-x),o[3]=z;const N=e(C,h,4,o,r);return r[N-1]}(t,n,a,c,u,f,y)}n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(8),n(8),n(8),n(4),n(8),n(8),n(16),n(12),n(192),n(192),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(8),n(8),n(8),n(8),n(8),n(8),n(8),n(8),n(8),n(4),n(4),n(4),n(8),n(16),n(16),n(16),n(32),n(32),n(48),n(64),n(1152),n(1152),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(4),n(24),n(24),n(24),n(24),n(24),n(24),n(24),n(24),n(24),n(24),n(1152),n(1152),n(1152),n(1152),n(1152),n(2304),n(2304),n(3456),n(5760),n(8),n(8),n(8),n(16),n(24),n(48),n(48),n(96),n(192),n(384),n(384),n(384),n(768),n(96),n(96),n(96),n(1152);const c=Math.pow(2,-52),u=new Uint32Array(512);class f{static from(t,i=x,e=p){const n=t.length,s=new Float64Array(2*n);for(let l=0;l<n;l++){const n=t[l];s[2*l]=i(n),s[2*l+1]=e(n)}return new f(s)}constructor(t){const i=t.length>>1;if(i>0&&"number"!=typeof t[0])throw new Error("Expected coords to contain numbers.");this.coords=t;const e=Math.max(2*i-5,0);this._triangles=new Uint32Array(3*e),this._halfedges=new Int32Array(3*e),this._hashSize=Math.ceil(Math.sqrt(i)),this._hullPrev=new Uint32Array(i),this._hullNext=new Uint32Array(i),this._hullTri=new Uint32Array(i),this._hullHash=new Int32Array(this._hashSize),this._ids=new Uint32Array(i),this._dists=new Float64Array(i),this.trianglesLen=0,this._cx=0,this._cy=0,this._hullStart=0,this.hull=this._triangles,this.triangles=this._triangles,this.halfedges=this._halfedges,this.update()}update(){const{coords:t,_hullPrev:i,_hullNext:e,_hullTri:n,_hullHash:s}=this,l=t.length>>1;let h=1/0,r=1/0,o=-1/0,u=-1/0;for(let i=0;i<l;i++){const e=t[2*i],n=t[2*i+1];e<h&&(h=e),n<r&&(r=n),e>o&&(o=e),n>u&&(u=n),this._ids[i]=i}const f=(h+o)/2,g=(r+u)/2;let m=0,x=0,p=0;for(let i=0,e=1/0;i<l;i++){const n=_(f,g,t[2*i],t[2*i+1]);n<e&&(m=i,e=n)}const w=t[2*m],v=t[2*m+1];for(let i=0,e=1/0;i<l;i++){if(i===m)continue;const n=_(w,v,t[2*i],t[2*i+1]);n<e&&n>0&&(x=i,e=n)}let b=t[2*x],T=t[2*x+1],M=1/0;for(let i=0;i<l;i++){if(i===m||i===x)continue;const e=d(w,v,b,T,t[2*i],t[2*i+1]);e<M&&(p=i,M=e)}let A=t[2*p],k=t[2*p+1];if(M===1/0){for(let i=0;i<l;i++)this._dists[i]=t[2*i]-t[0]||t[2*i+1]-t[1];y(this._ids,this._dists,0,l-1);const i=new Uint32Array(l);let e=0;for(let t=0,n=-1/0;t<l;t++){const s=this._ids[t],l=this._dists[s];l>n&&(i[e++]=s,n=l)}return this.hull=i.subarray(0,e),this.triangles=new Uint32Array(0),void(this.halfedges=new Int32Array(0))}if(a(w,v,b,T,A,k)<0){const t=x,i=b,e=T;x=p,b=A,T=k,p=t,A=i,k=e}const S=function(t,i,e,n,s,l){const h=e-t,r=n-i,o=s-t,a=l-i,c=h*h+r*r,u=o*o+a*a,f=.5/(h*a-r*o);return{x:t+(a*c-r*u)*f,y:i+(h*u-o*c)*f}}(w,v,b,T,A,k);this._cx=S.x,this._cy=S.y;for(let i=0;i<l;i++)this._dists[i]=_(t[2*i],t[2*i+1],S.x,S.y);y(this._ids,this._dists,0,l-1),this._hullStart=m;let $=3;e[m]=i[p]=x,e[x]=i[m]=p,e[p]=i[x]=m,n[m]=0,n[x]=1,n[p]=2,s.fill(-1),s[this._hashKey(w,v)]=m,s[this._hashKey(b,T)]=x,s[this._hashKey(A,k)]=p,this.trianglesLen=0,this._addTriangle(m,x,p,-1,-1,-1);for(let l=0,h=0,r=0;l<this._ids.length;l++){const o=this._ids[l],u=t[2*o],f=t[2*o+1];if(l>0&&Math.abs(u-h)<=c&&Math.abs(f-r)<=c)continue;if(h=u,r=f,o===m||o===x||o===p)continue;let _=0;for(let t=0,i=this._hashKey(u,f);t<this._hashSize&&(_=s[(i+t)%this._hashSize],-1===_||_===e[_]);t++);_=i[_];let g,d=_;for(;g=e[d],a(u,f,t[2*d],t[2*d+1],t[2*g],t[2*g+1])>=0;)if(d=g,d===_){d=-1;break}if(-1===d)continue;let y=this._addTriangle(d,o,e[d],-1,-1,n[d]);n[o]=this._legalize(y+2),n[d]=y,$++;let w=e[d];for(;g=e[w],a(u,f,t[2*w],t[2*w+1],t[2*g],t[2*g+1])<0;)y=this._addTriangle(w,o,g,n[o],-1,n[w]),n[o]=this._legalize(y+2),e[w]=w,$--,w=g;if(d===_)for(;g=i[d],a(u,f,t[2*g],t[2*g+1],t[2*d],t[2*d+1])<0;)y=this._addTriangle(g,o,d,-1,n[d],n[g]),this._legalize(y+2),n[g]=y,e[d]=d,$--,d=g;this._hullStart=i[o]=d,e[d]=i[w]=o,e[o]=w,s[this._hashKey(u,f)]=o,s[this._hashKey(t[2*d],t[2*d+1])]=d}this.hull=new Uint32Array($);for(let t=0,i=this._hullStart;t<$;t++)this.hull[t]=i,i=e[i];this.triangles=this._triangles.subarray(0,this.trianglesLen),this.halfedges=this._halfedges.subarray(0,this.trianglesLen)}_hashKey(t,i){return Math.floor(function(t,i){const e=t/(Math.abs(t)+Math.abs(i));return(i>0?3-e:1+e)/4}(t-this._cx,i-this._cy)*this._hashSize)%this._hashSize}_legalize(t){const{_triangles:i,_halfedges:e,coords:n}=this;let s=0,l=0;for(;;){const h=e[t],r=t-t%3;if(l=r+(t+2)%3,-1===h){if(0===s)break;t=u[--s];continue}const o=h-h%3,a=r+(t+1)%3,c=o+(h+2)%3,f=i[l],_=i[t],d=i[a],y=i[c];if(g(n[2*f],n[2*f+1],n[2*_],n[2*_+1],n[2*d],n[2*d+1],n[2*y],n[2*y+1])){i[t]=y,i[h]=f;const n=e[c];if(-1===n){let i=this._hullStart;do{if(this._hullTri[i]===c){this._hullTri[i]=t;break}i=this._hullPrev[i]}while(i!==this._hullStart)}this._link(t,n),this._link(h,e[l]),this._link(l,c);const r=o+(h+1)%3;s<u.length&&(u[s++]=r)}else{if(0===s)break;t=u[--s]}}return l}_link(t,i){this._halfedges[t]=i,-1!==i&&(this._halfedges[i]=t)}_addTriangle(t,i,e,n,s,l){const h=this.trianglesLen;return this._triangles[h]=t,this._triangles[h+1]=i,this._triangles[h+2]=e,this._link(h,n),this._link(h+1,s),this._link(h+2,l),this.trianglesLen+=3,h}}function _(t,i,e,n){const s=t-e,l=i-n;return s*s+l*l}function g(t,i,e,n,s,l,h,r){const o=t-h,a=i-r,c=e-h,u=n-r,f=s-h,_=l-r,g=c*c+u*u,d=f*f+_*_;return o*(u*d-g*_)-a*(c*d-g*f)+(o*o+a*a)*(c*_-u*f)<0}function d(t,i,e,n,s,l){const h=e-t,r=n-i,o=s-t,a=l-i,c=h*h+r*r,u=o*o+a*a,f=.5/(h*a-r*o),_=(a*c-r*u)*f,g=(h*u-o*c)*f;return _*_+g*g}function y(t,i,e,n){if(n-e<=20)for(let s=e+1;s<=n;s++){const n=t[s],l=i[n];let h=s-1;for(;h>=e&&i[t[h]]>l;)t[h+1]=t[h--];t[h+1]=n}else{let s=e+1,l=n;m(t,e+n>>1,s),i[t[e]]>i[t[n]]&&m(t,e,n),i[t[s]]>i[t[n]]&&m(t,s,n),i[t[e]]>i[t[s]]&&m(t,e,s);const h=t[s],r=i[h];for(;;){do{s++}while(i[t[s]]<r);do{l--}while(i[t[l]]>r);if(l<s)break;m(t,s,l)}t[e+1]=t[l],t[l]=h,n-s+1>=l-e?(y(t,i,s,n),y(t,i,e,l-1)):(y(t,i,e,l-1),y(t,i,s,n))}}function m(t,i,e){const n=t[i];t[i]=t[e],t[e]=n}function x(t){return t[0]}function p(t){return t[1]}const w=1e-6;class v{constructor(){this._x0=this._y0=this._x1=this._y1=null,this._=""}moveTo(t,i){this._+=`M${this._x0=this._x1=+t},${this._y0=this._y1=+i}`}closePath(){null!==this._x1&&(this._x1=this._x0,this._y1=this._y0,this._+="Z")}lineTo(t,i){this._+=`L${this._x1=+t},${this._y1=+i}`}arc(t,i,e){const n=(t=+t)+(e=+e),s=i=+i;if(e<0)throw new Error("negative radius");null===this._x1?this._+=`M${n},${s}`:(Math.abs(this._x1-n)>w||Math.abs(this._y1-s)>w)&&(this._+="L"+n+","+s),e&&(this._+=`A${e},${e},0,1,1,${t-e},${i}A${e},${e},0,1,1,${this._x1=n},${this._y1=s}`)}rect(t,i,e,n){this._+=`M${this._x0=this._x1=+t},${this._y0=this._y1=+i}h${+e}v${+n}h${-e}Z`}value(){return this._||null}}class b{constructor(){this._=[]}moveTo(t,i){this._.push([t,i])}closePath(){this._.push(this._[0].slice())}lineTo(t,i){this._.push([t,i])}value(){return this._.length?this._:null}}class T{constructor(t,[i,e,n,s]=[0,0,960,500]){if(!((n=+n)>=(i=+i)&&(s=+s)>=(e=+e)))throw new Error("invalid bounds");this.delaunay=t,this._circumcenters=new Float64Array(2*t.points.length),this.vectors=new Float64Array(2*t.points.length),this.xmax=n,this.xmin=i,this.ymax=s,this.ymin=e,this._init()}update(){return this.delaunay.update(),this._init(),this}_init(){const{delaunay:{points:t,hull:i,triangles:e},vectors:n}=this;let s,l;const h=this.circumcenters=this._circumcenters.subarray(0,e.length/3*2);for(let n,r,o=0,a=0,c=e.length;o<c;o+=3,a+=2){const c=2*e[o],u=2*e[o+1],f=2*e[o+2],_=t[c],g=t[c+1],d=t[u],y=t[u+1],m=t[f],x=t[f+1],p=d-_,w=y-g,v=m-_,b=x-g,T=2*(p*b-w*v);if(Math.abs(T)<1e-9){if(void 0===s){s=l=0;for(const e of i)s+=t[2*e],l+=t[2*e+1];s/=i.length,l/=i.length}const e=1e9*Math.sign((s-_)*b-(l-g)*v);n=(_+m)/2-e*b,r=(g+x)/2+e*v}else{const t=1/T,i=p*p+w*w,e=v*v+b*b;n=_+(b*i-w*e)*t,r=g+(p*e-v*i)*t}h[a]=n,h[a+1]=r}let r,o,a,c=i[i.length-1],u=4*c,f=t[2*c],_=t[2*c+1];n.fill(0);for(let e=0;e<i.length;++e)c=i[e],r=u,o=f,a=_,u=4*c,f=t[2*c],_=t[2*c+1],n[r+2]=n[u]=a-_,n[r+3]=n[u+1]=f-o}render(t){const i=null==t?t=new v:void 0,{delaunay:{halfedges:e,inedges:n,hull:s},circumcenters:l,vectors:h}=this;if(s.length<=1)return null;for(let i=0,n=e.length;i<n;++i){const n=e[i];if(n<i)continue;const s=2*Math.floor(i/3),h=2*Math.floor(n/3),r=l[s],o=l[s+1],a=l[h],c=l[h+1];this._renderSegment(r,o,a,c,t)}let r,o=s[s.length-1];for(let i=0;i<s.length;++i){r=o,o=s[i];const e=2*Math.floor(n[o]/3),a=l[e],c=l[e+1],u=4*r,f=this._project(a,c,h[u+2],h[u+3]);f&&this._renderSegment(a,c,f[0],f[1],t)}return i&&i.value()}renderBounds(t){const i=null==t?t=new v:void 0;return t.rect(this.xmin,this.ymin,this.xmax-this.xmin,this.ymax-this.ymin),i&&i.value()}renderCell(t,i){const e=null==i?i=new v:void 0,n=this._clip(t);if(null===n||!n.length)return;i.moveTo(n[0],n[1]);let s=n.length;for(;n[0]===n[s-2]&&n[1]===n[s-1]&&s>1;)s-=2;for(let t=2;t<s;t+=2)n[t]===n[t-2]&&n[t+1]===n[t-1]||i.lineTo(n[t],n[t+1]);return i.closePath(),e&&e.value()}*cellPolygons(){const{delaunay:{points:t}}=this;for(let i=0,e=t.length/2;i<e;++i){const t=this.cellPolygon(i);t&&(t.index=i,yield t)}}cellPolygon(t){const i=new b;return this.renderCell(t,i),i.value()}_renderSegment(t,i,e,n,s){let l;const h=this._regioncode(t,i),r=this._regioncode(e,n);0===h&&0===r?(s.moveTo(t,i),s.lineTo(e,n)):(l=this._clipSegment(t,i,e,n,h,r))&&(s.moveTo(l[0],l[1]),s.lineTo(l[2],l[3]))}contains(t,i,e){return(i=+i)==i&&(e=+e)==e&&this.delaunay._step(t,i,e)===t}*neighbors(t){const i=this._clip(t);if(i)for(const e of this.delaunay.neighbors(t)){const t=this._clip(e);if(t)t:for(let n=0,s=i.length;n<s;n+=2)for(let l=0,h=t.length;l<h;l+=2)if(i[n]===t[l]&&i[n+1]===t[l+1]&&i[(n+2)%s]===t[(l+h-2)%h]&&i[(n+3)%s]===t[(l+h-1)%h]){yield e;break t}}}_cell(t){const{circumcenters:i,delaunay:{inedges:e,halfedges:n,triangles:s}}=this,l=e[t];if(-1===l)return null;const h=[];let r=l;do{const e=Math.floor(r/3);if(h.push(i[2*e],i[2*e+1]),r=r%3==2?r-2:r+1,s[r]!==t)break;r=n[r]}while(r!==l&&-1!==r);return h}_clip(t){if(0===t&&1===this.delaunay.hull.length)return[this.xmax,this.ymin,this.xmax,this.ymax,this.xmin,this.ymax,this.xmin,this.ymin];const i=this._cell(t);if(null===i)return null;const{vectors:e}=this,n=4*t;return this._simplify(e[n]||e[n+1]?this._clipInfinite(t,i,e[n],e[n+1],e[n+2],e[n+3]):this._clipFinite(t,i))}_clipFinite(t,i){const e=i.length;let n,s,l,h,r=null,o=i[e-2],a=i[e-1],c=this._regioncode(o,a),u=0;for(let f=0;f<e;f+=2)if(n=o,s=a,o=i[f],a=i[f+1],l=c,c=this._regioncode(o,a),0===l&&0===c)h=u,u=0,r?r.push(o,a):r=[o,a];else{let i,e,f,_,g;if(0===l){if(null===(i=this._clipSegment(n,s,o,a,l,c)))continue;[e,f,_,g]=i}else{if(null===(i=this._clipSegment(o,a,n,s,c,l)))continue;[_,g,e,f]=i,h=u,u=this._edgecode(e,f),h&&u&&this._edge(t,h,u,r,r.length),r?r.push(e,f):r=[e,f]}h=u,u=this._edgecode(_,g),h&&u&&this._edge(t,h,u,r,r.length),r?r.push(_,g):r=[_,g]}if(r)h=u,u=this._edgecode(r[0],r[1]),h&&u&&this._edge(t,h,u,r,r.length);else if(this.contains(t,(this.xmin+this.xmax)/2,(this.ymin+this.ymax)/2))return[this.xmax,this.ymin,this.xmax,this.ymax,this.xmin,this.ymax,this.xmin,this.ymin];return r}_clipSegment(t,i,e,n,s,l){const h=s<l;for(h&&([t,i,e,n,s,l]=[e,n,t,i,l,s]);;){if(0===s&&0===l)return h?[e,n,t,i]:[t,i,e,n];if(s&l)return null;let r,o,a=s||l;8&a?(r=t+(e-t)*(this.ymax-i)/(n-i),o=this.ymax):4&a?(r=t+(e-t)*(this.ymin-i)/(n-i),o=this.ymin):2&a?(o=i+(n-i)*(this.xmax-t)/(e-t),r=this.xmax):(o=i+(n-i)*(this.xmin-t)/(e-t),r=this.xmin),s?(t=r,i=o,s=this._regioncode(t,i)):(e=r,n=o,l=this._regioncode(e,n))}}_clipInfinite(t,i,e,n,s,l){let h,r=Array.from(i);if((h=this._project(r[0],r[1],e,n))&&r.unshift(h[0],h[1]),(h=this._project(r[r.length-2],r[r.length-1],s,l))&&r.push(h[0],h[1]),r=this._clipFinite(t,r))for(let i,e=0,n=r.length,s=this._edgecode(r[n-2],r[n-1]);e<n;e+=2)i=s,s=this._edgecode(r[e],r[e+1]),i&&s&&(e=this._edge(t,i,s,r,e),n=r.length);else this.contains(t,(this.xmin+this.xmax)/2,(this.ymin+this.ymax)/2)&&(r=[this.xmin,this.ymin,this.xmax,this.ymin,this.xmax,this.ymax,this.xmin,this.ymax]);return r}_edge(t,i,e,n,s){for(;i!==e;){let e,l;switch(i){case 5:i=4;continue;case 4:i=6,e=this.xmax,l=this.ymin;break;case 6:i=2;continue;case 2:i=10,e=this.xmax,l=this.ymax;break;case 10:i=8;continue;case 8:i=9,e=this.xmin,l=this.ymax;break;case 9:i=1;continue;case 1:i=5,e=this.xmin,l=this.ymin}n[s]===e&&n[s+1]===l||!this.contains(t,e,l)||(n.splice(s,0,e,l),s+=2)}return s}_project(t,i,e,n){let s,l,h,r=1/0;if(n<0){if(i<=this.ymin)return null;(s=(this.ymin-i)/n)<r&&(h=this.ymin,l=t+(r=s)*e)}else if(n>0){if(i>=this.ymax)return null;(s=(this.ymax-i)/n)<r&&(h=this.ymax,l=t+(r=s)*e)}if(e>0){if(t>=this.xmax)return null;(s=(this.xmax-t)/e)<r&&(l=this.xmax,h=i+(r=s)*n)}else if(e<0){if(t<=this.xmin)return null;(s=(this.xmin-t)/e)<r&&(l=this.xmin,h=i+(r=s)*n)}return[l,h]}_edgecode(t,i){return(t===this.xmin?1:t===this.xmax?2:0)|(i===this.ymin?4:i===this.ymax?8:0)}_regioncode(t,i){return(t<this.xmin?1:t>this.xmax?2:0)|(i<this.ymin?4:i>this.ymax?8:0)}_simplify(t){if(t&&t.length>4){for(let i=0;i<t.length;i+=2){const e=(i+2)%t.length,n=(i+4)%t.length;(t[i]===t[e]&&t[e]===t[n]||t[i+1]===t[e+1]&&t[e+1]===t[n+1])&&(t.splice(e,2),i-=2)}t.length||(t=null)}return t}}const M=2*Math.PI,A=Math.pow;function k(t){return t[0]}function S(t){return t[1]}function $(t,i,e){return[t+Math.sin(t+i)*e,i+Math.cos(t-i)*e]}class P{static from(t,i=k,e=S,n){return new P("length"in t?function(t,i,e,n){const s=t.length,l=new Float64Array(2*s);for(let h=0;h<s;++h){const s=t[h];l[2*h]=i.call(n,s,h,t),l[2*h+1]=e.call(n,s,h,t)}return l}(t,i,e,n):Float64Array.from(function*(t,i,e,n){let s=0;for(const l of t)yield i.call(n,l,s,t),yield e.call(n,l,s,t),++s}(t,i,e,n)))}constructor(t){this._delaunator=new f(t),this.inedges=new Int32Array(t.length/2),this._hullIndex=new Int32Array(t.length/2),this.points=this._delaunator.coords,this._init()}update(){return this._delaunator.update(),this._init(),this}_init(){const t=this._delaunator,i=this.points;if(t.hull&&t.hull.length>2&&function(t){const{triangles:i,coords:e}=t;for(let t=0;t<i.length;t+=3){const n=2*i[t],s=2*i[t+1],l=2*i[t+2];if((e[l]-e[n])*(e[s+1]-e[n+1])-(e[s]-e[n])*(e[l+1]-e[n+1])>1e-10)return!1}return!0}(t)){this.collinear=Int32Array.from({length:i.length/2},(t,i)=>i).sort((t,e)=>i[2*t]-i[2*e]||i[2*t+1]-i[2*e+1]);const t=this.collinear[0],e=this.collinear[this.collinear.length-1],n=[i[2*t],i[2*t+1],i[2*e],i[2*e+1]],s=1e-8*Math.hypot(n[3]-n[1],n[2]-n[0]);for(let t=0,e=i.length/2;t<e;++t){const e=$(i[2*t],i[2*t+1],s);i[2*t]=e[0],i[2*t+1]=e[1]}this._delaunator=new f(i)}else delete this.collinear;const e=this.halfedges=this._delaunator.halfedges,n=this.hull=this._delaunator.hull,s=this.triangles=this._delaunator.triangles,l=this.inedges.fill(-1),h=this._hullIndex.fill(-1);for(let t=0,i=e.length;t<i;++t){const i=s[t%3==2?t-2:t+1];-1!==e[t]&&-1!==l[i]||(l[i]=t)}for(let t=0,i=n.length;t<i;++t)h[n[t]]=t;n.length<=2&&n.length>0&&(this.triangles=new Int32Array(3).fill(-1),this.halfedges=new Int32Array(3).fill(-1),this.triangles[0]=n[0],l[n[0]]=1,2===n.length&&(l[n[1]]=0,this.triangles[1]=n[1],this.triangles[2]=n[1]))}voronoi(t){return new T(this,t)}*neighbors(t){const{inedges:i,hull:e,_hullIndex:n,halfedges:s,triangles:l,collinear:h}=this;if(h){const i=h.indexOf(t);return i>0&&(yield h[i-1]),void(i<h.length-1&&(yield h[i+1]))}const r=i[t];if(-1===r)return;let o=r,a=-1;do{if(yield a=l[o],o=o%3==2?o-2:o+1,l[o]!==t)return;if(o=s[o],-1===o){const i=e[(n[t]+1)%e.length];return void(i!==a&&(yield i))}}while(o!==r)}find(t,i,e=0){if((t=+t)!=t||(i=+i)!=i)return-1;const n=e;let s;for(;(s=this._step(e,t,i))>=0&&s!==e&&s!==n;)e=s;return s}_step(t,i,e){const{inedges:n,hull:s,_hullIndex:l,halfedges:h,triangles:r,points:o}=this;if(o.length<2)return-1;if(-1===n[t])return(t+1)%(o.length>>1);let a=t,c=A(i-o[2*t],2)+A(e-o[2*t+1],2);const u=n[t];let f=u;do{let n=r[f];const u=A(i-o[2*n],2)+A(e-o[2*n+1],2);if(u<c&&(c=u,a=n),f=f%3==2?f-2:f+1,r[f]!==t)break;if(f=h[f],-1===f){if(f=s[(l[t]+1)%s.length],f!==n&&A(i-o[2*f],2)+A(e-o[2*f+1],2)<c)return f;break}}while(f!==u);return a}render(t){const i=null==t?t=new v:void 0,{points:e,halfedges:n,triangles:s}=this;for(let i=0,l=n.length;i<l;++i){const l=n[i];if(l<i)continue;const h=2*s[i],r=2*s[l];t.moveTo(e[h],e[h+1]),t.lineTo(e[r],e[r+1])}return this.renderHull(t),i&&i.value()}renderPoints(t,i){void 0!==i||t&&"function"==typeof t.moveTo||(i=t,t=null),i=null==i?2:+i;const e=null==t?t=new v:void 0,{points:n}=this;for(let e=0,s=-2&n.length;e<s;e+=2){const s=n[e],l=n[e+1];t.moveTo(s+i,l),t.arc(s,l,i,0,M)}return e&&e.value()}renderHull(t){const i=null==t?t=new v:void 0,{hull:e,points:n}=this,s=2*e[0],l=e.length;t.moveTo(n[s],n[s+1]);for(let i=1;i<l;++i){const s=2*e[i];t.lineTo(n[s],n[s+1])}return t.closePath(),i&&i.value()}hullPolygon(){const t=new b;return this.renderHull(t),t.value()}renderTriangle(t,i){const e=null==i?i=new v:void 0,{points:n,triangles:s}=this,l=2*s[t*=3],h=2*s[t+1],r=2*s[t+2];return i.moveTo(n[l],n[l+1]),i.lineTo(n[h],n[h+1]),i.lineTo(n[r],n[r+1]),i.closePath(),e&&e.value()}*trianglePolygons(){const{triangles:t}=this;for(let i=0,e=t.length/3;i<e;++i)yield this.trianglePolygon(i)}trianglePolygon(t){const i=new b;return this.renderTriangle(t,i),i.value()}}t.Delaunay=P,t.Voronoi=T});
+</script>
+</head>
+
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        
+        <div id="authScreen">
+            <h1>4X SPACE</h1>
+            <div class="subtitle">Conquest</div>
+
+            <div class="auth-container">
+                
+                <div id="loginForm" class="auth-form">
+                    <h2>Login</h2>
+                    <div class="form-group">
+                        <input type="email" id="loginEmail" placeholder="Email" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="loginPassword" placeholder="Password"
+                            autocomplete="current-password">
+                    </div>
+                    <p class="forgot-password"><a href="#" id="showForgotPassword">Forgot password?</a></p>
+                    <div id="loginError" class="auth-error"></div>
+                    <button id="loginBtn" class="auth-btn">LOGIN</button>
+                    <p class="auth-switch">Don't have an account? <a href="#" id="showRegister">Register</a></p>
+                </div>
+
+                
+                <div id="registerForm" class="auth-form" style="display: none;">
+                    <h2>Register</h2>
+                    <div class="form-group">
+                        <input type="text" id="registerUsername" placeholder="Username" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="registerEmail" placeholder="Email" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="registerPassword" placeholder="Password (min 6 characters)"
+                            autocomplete="new-password">
+                    </div>
+                    <div id="registerError" class="auth-error"></div>
+                    <button id="registerBtn" class="auth-btn">REGISTER</button>
+                    <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Login</a></p>
+                </div>
+
+                
+                <div id="forgotPasswordForm" class="auth-form" style="display: none;">
+                    <h2>Reset Password</h2>
+                    <p class="form-hint">Enter your email to receive a reset link</p>
+                    <div class="form-group">
+                        <input type="email" id="resetEmail" placeholder="Email" autocomplete="email">
+                    </div>
+                    <div id="resetRequestError" class="auth-error"></div>
+                    <div id="resetRequestSuccess" class="auth-success"></div>
+                    <button id="resetRequestBtn" class="auth-btn">SEND RESET LINK</button>
+                    <p class="auth-switch"><a href="#" id="backToLogin">Back to Login</a></p>
+                </div>
+
+                
+                <div id="updatePasswordForm" class="auth-form" style="display: none;">
+                    <h2>New Password</h2>
+                    <p class="form-hint">Enter your new password</p>
+                    <div class="form-group">
+                        <input type="password" id="newPassword" placeholder="New password (min 6 characters)"
+                            autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password"
+                            autocomplete="new-password">
+                    </div>
+                    <div id="updatePasswordError" class="auth-error"></div>
+                    <button id="updatePasswordBtn" class="auth-btn">UPDATE PASSWORD</button>
+                </div>
+
+                <div class="auth-divider">
+                    <span>or</span>
+                </div>
+
+                <button id="guestBtn" class="guest-btn">PLAY AS GUEST</button>
+                <p class="guest-note">iPad touch playtest · Guest mode only. No account or cloud saves.</p>
+            </div>
+        </div>
+
+        
+        <div id="startScreen" style="display: none;">
+            <div class="start-header">
+                <h1>4X SPACE</h1>
+                <div class="subtitle">Conquest</div>
+                <div id="userInfo" class="user-info" style="display: none;">
+                    <span>Welcome, <span id="nicknameDisplay"></span>!</span>
+                    <button id="editNicknameBtn" class="edit-nickname-btn" title="Edit nickname">✏️</button>
+                    <button id="logoutBtn" class="logout-btn">Logout</button>
+                </div>
+            </div>
+
+            <div class="start-screen-content">
+                
+                <div class="settings-container" id="gameSettingsContainer">
+                    <div class="menu-section">
+                        <h2>Galaxy Size</h2>
+                        <div class="option-group">
+                            <button class="option-btn selected" data-size="compact">Compact</button>
+                            <button class="option-btn" data-size="standard">Standard</button>
+                            <button class="option-btn" data-size="vast">Vast</button>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h2>AI Difficulty</h2>
+                        <div class="option-group">
+                            <button class="option-btn difficulty-easy selected" data-difficulty="easy">Easy</button>
+                            <button class="option-btn difficulty-medium" data-difficulty="medium">Medium</button>
+                            <button class="option-btn difficulty-hard" data-difficulty="hard">Hard</button>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h2>Your Empire Color</h2>
+                        <div class="color-picker" id="playerColorPicker">
+                            <div class="color-tile" data-color="blue" style="background: #0096ff;"></div>
+                            <div class="color-tile" data-color="red" style="background: #ff3232;"></div>
+                            <div class="color-tile" data-color="purple" style="background: #a855f7;"></div>
+                            <div class="color-tile" data-color="green" style="background: #00ff88;"></div>
+                            <div class="color-tile" data-color="white" style="background: #ffffff;"></div>
+                            <div class="color-tile" data-color="orange" style="background: #ff8800;"></div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h2>AI Empire Color</h2>
+                        <div class="color-picker" id="aiColorPicker">
+                            <div class="color-tile" data-color="blue" style="background: #0096ff;"></div>
+                            <div class="color-tile" data-color="red" style="background: #ff3232;"></div>
+                            <div class="color-tile" data-color="purple" style="background: #a855f7;"></div>
+                            <div class="color-tile" data-color="green" style="background: #00ff88;"></div>
+                            <div class="color-tile" data-color="white" style="background: #ffffff;"></div>
+                            <div class="color-tile" data-color="orange" style="background: #ff8800;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="right-side-column" id="rightSideColumn">
+                    
+                    <div id="savedGamesContainer" class="saved-games-container" style="display: none;">
+                        <div class="menu-section saved-games-section">
+                            <h2>Saved Games</h2>
+                            <div id="savedGamesList" class="saved-games-list">
+                                <p class="no-saves">No saved games</p>
+                            </div>
+                            <button id="savedGamesMoreBtn" class="saved-games-more-btn" style="display: none;">More</button>
+                        </div>
+                    </div>
+
+                    
+                    <div class="extra-settings-container" id="extraSettingsContainer">
+                        <div class="menu-section">
+                            <h2>Influence Zone Transparency</h2>
+                            <div class="slider-container">
+                                <input type="range" id="transparencySlider" min="2" max="25" value="15" step="1">
+                                <div class="slider-labels">
+                                    <span>Subtle</span>
+                                    <span id="transparencyValue">15%</span>
+                                    <span>Strong</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="menu-section">
+                            <h2>Planet Names</h2>
+                            <div class="option-group">
+                                <button class="option-btn selected" data-planet-names="greek">Greek Gods</button>
+                                <button class="option-btn" data-planet-names="norse">Norse Gods</button>
+                                <button class="option-btn" data-planet-names="stars">Real Stars</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="action-buttons-container" id="actionButtonsContainer">
+                <button id="leaderboardBtn" class="leaderboard-btn" style="display: none;">LEADERBOARDS</button>
+                <button id="startBtn">LAUNCH</button>
+            </div>
+        </div>
+
+        
+        <div id="nicknameEditDialog" class="overlay-panel" style="display: none;">
+            <div class="panel-content confirm-content">
+                <h2>Edit Nickname</h2>
+                <div class="form-group">
+                    <input type="text" id="nicknameInput" placeholder="Enter nickname" maxlength="20">
+                </div>
+                <div id="nicknameError" class="auth-error"></div>
+                <div class="confirm-buttons">
+                    <button id="saveNicknameBtn" class="confirm-btn">SAVE</button>
+                    <button id="cancelNicknameBtn" class="confirm-btn">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div id="ui">
+            <div class="resources-row">
+                <div class="resource energy">
+                    <span class="resource-icon">⚡</span>
+                    <span id="energyCount">100</span>
+                </div>
+                <div class="resource minerals">
+                    <span class="resource-icon">⛏️</span>
+                    <span id="mineralsCount">100</span>
+                </div>
+                <div class="resource food">
+                    <span class="resource-icon">🌿</span>
+                    <span id="foodCount">100</span>
+                </div>
+                <div class="resource score">
+                    <span class="resource-icon">⭐</span>
+                    <span id="scoreCount">0</span>
+                </div>
+            </div>
+            <div id="turnInfo">
+                <button id="settingsBtn" title="Settings (S)">⚙️</button>
+                <span>Turn <span id="turnCount">1</span></span>
+                <button id="endTurnBtn">END TURN</button>
+            </div>
+        </div>
+
+        
+        <div id="settingsOverlay">
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h2>⚙️ Settings</h2>
+                    <button class="close-btn" onclick="closeSettings()">&times;</button>
+                </div>
+                <div class="settings-content">
+                    <div class="setting-item">
+                        <h3>Influence Zones</h3>
+                        <div class="toggle-container">
+                            <span>OFF</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="influenceZonesToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span>ON</span>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <h3>Influence Zone Transparency</h3>
+                        <div class="slider-container">
+                            <input type="range" id="gameTransparencySlider" min="2" max="25" value="10" step="1">
+                            <div class="slider-labels">
+                                <span>Subtle (2%)</span>
+                                <span id="gameTransparencyValue">10%</span>
+                                <span>Strong (25%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div id="unifiedPanel">
+            <div class="unified-header">
+                <span class="planet-name" id="selectedPlanetName">Planet</span>
+                <button class="close-btn" onclick="closePlanetPanel()">&times;</button>
+            </div>
+
+            <div id="planetContent"></div>
+
+            <div class="section-divider"></div>
+
+            <div class="fleet-section">
+                <h3>Fleet</h3>
+                <div class="fleet-tabs">
+                    <button class="fleet-tab active" data-tab="stationed"
+                        onclick="switchFleetTab('stationed')">Stationed</button>
+                    <button class="fleet-tab" data-tab="transit" onclick="switchFleetTab('transit')">In Transit</button>
+                </div>
+                <div id="fleetContent"></div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="shipyard-section">
+                <h3>Shipyard</h3>
+                <div id="shipyardContent"></div>
+            </div>
+        </div>
+
+        
+        <div id="notifications"></div>
+
+        
+        <div id="destinationHint">Select destination planet</div>
+
+        
+        <div id="battleDialog">
+            <h2>⚔️ ENEMY CONTACT</h2>
+            <div class="battle-info">
+                <p id="battleLocation"></p>
+                <p id="battleEnemyForce"></p>
+                <p id="battleYourForce"></p>
+            </div>
+            <div class="battle-buttons">
+                <button class="battle-btn fight" onclick="resolveBattle('fight')">⚔️ FIGHT</button>
+                <button class="battle-btn withdraw" onclick="resolveBattle('withdraw')">🏃 WITHDRAW</button>
+            </div>
+        </div>
+
+        
+        <div id="battleResultsDialog">
+            
+        </div>
+
+        
+        <div id="zoomIndicator">Zoom: 100%</div>
+
+        
+        <div id="versionDisplay">v2.1.0</div>
+
+        
+        <div id="gameOverScreen">
+            <h1 id="gameOverTitle">VICTORY</h1>
+            <p id="gameOverMessage">You have conquered the galaxy!</p>
+            <div id="gameOverScore" class="game-over-score"></div>
+            <div class="game-over-buttons">
+                <button id="replaySameMapBtn" class="game-over-btn">REPLAY SAME MAP</button>
+                <button id="newGameBtn" class="game-over-btn">NEW GAME</button>
+                <button id="gameOverLeaderboardBtn" class="game-over-btn">LEADERBOARDS</button>
+                <button id="mainMenuBtn" class="game-over-btn secondary">MAIN MENU</button>
+            </div>
+        </div>
+
+        
+        <div id="leaderboardPanel" class="overlay-panel" style="display: none;">
+            <div class="panel-content leaderboard-content">
+                <div class="panel-header">
+                    <h2>Leaderboards</h2>
+                    <button class="close-btn" onclick="closeLeaderboard()">&times;</button>
+                </div>
+                <div class="leaderboard-tabs">
+                    <button class="leaderboard-tab active" data-tab="personal"
+                        onclick="switchLeaderboardTab('personal')">Personal Best</button>
+                    <button class="leaderboard-tab" data-tab="global" onclick="switchLeaderboardTab('global')">Global
+                        Top 10</button>
+                </div>
+                <div id="leaderboardContent" class="leaderboard-list">
+                    <p class="loading">Loading...</p>
+                </div>
+                <p class="leaderboard-hint">Click on a game to view the final map</p>
+            </div>
+        </div>
+
+        
+        <div id="mapViewerModal" class="overlay-panel" style="display: none;">
+            <div class="panel-content map-viewer-content">
+                <div class="panel-header">
+                    <h2 id="mapViewerTitle">Game Details</h2>
+                    <button class="close-btn" onclick="closeMapViewer()">&times;</button>
+                </div>
+                <div class="map-viewer-info" id="mapViewerInfo"></div>
+                <div class="map-viewer-container">
+                    <canvas id="mapViewerCanvas"></canvas>
+                </div>
+                <div class="map-viewer-controls">
+                    <button id="replayFromViewerBtn" class="replay-btn">REPLAY THIS MAP</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div id="deleteConfirmDialog" class="overlay-panel" style="display: none;">
+            <div class="panel-content confirm-content">
+                <h2>Delete Saved Game?</h2>
+                <p>This action cannot be undone.</p>
+                <div class="confirm-buttons">
+                    <button id="confirmDeleteBtn" class="confirm-btn danger">DELETE</button>
+                    <button id="cancelDeleteBtn" class="confirm-btn">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script type="module">(()=>{var y={scout:{name:"Scout",icon:"\u{1F52D}",color:"#00ffff",speed:1.5,attack:2,defense:0,maxHitPoints:2,cost:{energy:10,minerals:5,food:0},baseBuildTime:2,minBuildTime:1},colonizer:{name:"Colonizer",icon:"\u{1F680}",color:"#ffff00",speed:1,attack:0,defense:0,maxHitPoints:1,cost:{energy:30,minerals:20,food:20},baseBuildTime:5,minBuildTime:2},frigate:{name:"Frigate",icon:"\u2694\uFE0F",color:"#ff8800",speed:1.2,attack:7,defense:0,maxHitPoints:5,cost:{energy:25,minerals:30,food:5},baseBuildTime:4,minBuildTime:2},battleship:{name:"Battleship",icon:"\u{1F6E1}\uFE0F",color:"#ff0088",speed:.9,attack:15,defense:0,maxHitPoints:10,cost:{energy:50,minerals:60,food:10},baseBuildTime:8,minBuildTime:4}},Ce={compact:{planets:12,baseArea:18e5},standard:{planets:20,baseArea:5e6},vast:{planets:30,baseArea:128e5}},Be={easy:{expansionPriority:.3,militaryPriority:.2,aggressiveness:.2,decisionDelay:3,buildEfficiency:.6,targetingStrategy:"random",fleetCoordination:!1,attackForceRatio:.4,escortSize:1,overkillFactor:.5,defenseThreshold:0,homeDefenseRatio:0,counterAttackEnabled:!1},medium:{expansionPriority:.5,militaryPriority:.5,aggressiveness:.5,decisionDelay:2,buildEfficiency:.8,targetingStrategy:"nearest",fleetCoordination:!0,attackForceRatio:.6,escortSize:2,overkillFactor:1,defenseThreshold:.3,homeDefenseRatio:.2,counterAttackEnabled:!1},hard:{expansionPriority:.8,militaryPriority:.8,aggressiveness:.8,decisionDelay:1,buildEfficiency:1,targetingStrategy:"optimal",fleetCoordination:!0,attackForceRatio:.8,escortSize:4,overkillFactor:1.5,defenseThreshold:.5,homeDefenseRatio:.3,counterAttackEnabled:!0}};var R=!0,H=null,j=!0;function Te(){return R=!R,R}function z(){j=!0}function Zt(){if(H&&!j)return H;let e=n.planets.filter(s=>s.owner!==null);if(e.length===0)return H={playerSites:[],enemySites:[]},j=!1,H;let t=[],o=[];for(let s of e){let r={x:s.x,y:s.y,owner:s.owner,planet:s};s.owner==="player"?t.push(r):s.owner==="enemy"&&o.push(r)}return H={playerSites:t,enemySites:o},j=!1,H}function ke(e){if(!R)return;let t=Zt();!t.playerSites.length&&!t.enemySites.length||(e.save(),e.scale(h.zoom,h.zoom),e.translate(-h.x,-h.y),Qt(e,t),e.restore())}function Qt(e,t){let o=[...t.playerSites,...t.enemySites],s=n.planets.filter(p=>p.owner===null).map(p=>({x:p.x,y:p.y,owner:null,planet:p})),r=[...o,...s];if(r.length===0)return;if(typeof d3>"u"||!d3.Delaunay){Ut(e,t,o,s);return}let a=K(),i=J(),l=n.influenceTransparency,c=r.map(p=>[p.x,p.y]),m=d3.Delaunay.from(c).voronoi([0,0,n.worldWidth,n.worldHeight]);for(let p=0;p<r.length;p++){let w=r[p];if(w.owner===null)continue;let v=m.cellPolygon(p);if(v){w.owner==="player"?e.fillStyle=`rgba(${a.glowRgba}, ${l})`:w.owner==="enemy"&&(e.fillStyle=`rgba(${i.glowRgba}, ${l})`),e.beginPath(),e.moveTo(v[0][0],v[0][1]);for(let S=1;S<v.length;S++)e.lineTo(v[S][0],v[S][1]);e.closePath(),e.fill()}}}function Ut(e,t,o,s){let r=[...o,...s],a=5,i=Math.ceil(n.worldWidth/a),l=Math.ceil(n.worldHeight/a),c=new Map;for(let w=0;w<l;w++)for(let v=0;v<i;v++){let S=v*a,f=w*a,b=1/0,x=null;for(let k of r){let _=S-k.x,A=f-k.y,X=_*_+A*A;X<b&&(b=X,x=k.owner)}x!==null&&c.set(`${v},${w}`,x)}let u=K(),m=J(),p=n.influenceTransparency;e.fillStyle=`rgba(${u.glowRgba}, ${p})`,e.beginPath();for(let[w,v]of c)if(v==="player"){let[S,f]=w.split(",").map(Number);e.rect(S*a,f*a,a,a)}e.fill(),e.fillStyle=`rgba(${m.glowRgba}, ${p})`,e.beginPath();for(let[w,v]of c)if(v==="enemy"){let[S,f]=w.split(",").map(Number);e.rect(S*a,f*a,a,a)}e.fill()}var F=class{constructor(t){typeof t=="string"?this.seed=this.hashString(t):this.seed=t,this.state=this.seed}hashString(t){let o=0;for(let s=0;s<t.length;s++){let r=t.charCodeAt(s);o=(o<<5)-o+r,o=o&o}return Math.abs(o)||1}random(){let t=this.state+=1831565813;return t=Math.imul(t^t>>>15,t|1),t^=t+Math.imul(t^t>>>7,t|61),((t^t>>>14)>>>0)/4294967296}randomInt(t,o){return Math.floor(this.random()*(o-t))+t}randomFloat(t,o){return this.random()*(o-t)+t}reset(){this.state=this.seed}};function ze(){let e=Date.now().toString(36),t=Math.random().toString(36).substring(2,8);return`${e}-${t}`}var Me={greek:{label:"Greek Gods",home:"Gaia",names:["Gaia","Zeus","Hera","Poseidon","Athena","Apollo","Artemis","Ares","Aphrodite","Hermes","Hephaestus","Demeter","Dionysus","Hades","Persephone","Hestia","Eros","Pan","Nike","Helios","Selene","Eos","Nyx","Thanatos","Hypnos","Nemesis","Tyche","Iris","Morpheus","Triton","Proteus","Nereus","Oceanus","Kronos","Rhea","Atlas","Prometheus","Epimetheus","Hyperion","Theia","Mnemosyne","Themis","Phoebe","Leto","Astraea","Calypso","Circe","Hecate","Chaos","Erebus"]},norse:{label:"Norse Gods",home:"Jord",names:["Jord","Odin","Thor","Freya","Loki","Frigg","Tyr","Baldur","Heimdall","Njord","Skadi","Bragi","Idun","Forseti","Vidar","Vali","Sif","Hel","Fenrir","Ran","Aegir","Mimir","Nott","Dagr","Sunna","Mani","Eir","Saga","Vor","Var","Syn","Snotra","Gna","Fulla","Hlin","Ull","Hodr","Hermod","Magni","Modi","Nanna","Sigyn","Angrboda","Bestla","Buri","Ymir","Surtr","Freyr","Kvasir","Verdandi"]},stars:{label:"Real Stars",home:"Sol",names:["Sol","Sirius","Vega","Rigel","Altair","Deneb","Polaris","Antares","Betelgeuse","Aldebaran","Spica","Fomalhaut","Regulus","Procyon","Achernar","Canopus","Arcturus","Capella","Pollux","Castor","Bellatrix","Mira","Algol","Rasalhague","Albireo","Mintaka","Alnilam","Alnitak","Saiph","Alnath","Alkaid","Dubhe","Merak","Alioth","Mizar","Alcor","Etamin","Thuban","Kochab","Alphard","Wezen","Aludra","Naos","Sargas","Shaula","Lesath","Nunki","Kaus","Ascella","Algenib"]}},_e={blue:{name:"Blue",hex:"#0096ff",glowRgba:"0, 150, 255",planetGlow:"rgba(0, 255, 136, 0.3)"},red:{name:"Red",hex:"#ff3232",glowRgba:"255, 50, 50",planetGlow:"rgba(255, 68, 68, 0.3)"},purple:{name:"Purple",hex:"#a855f7",glowRgba:"168, 85, 247",planetGlow:"rgba(168, 85, 247, 0.3)"},green:{name:"Green",hex:"#00ff88",glowRgba:"0, 255, 136",planetGlow:"rgba(0, 255, 136, 0.3)"},white:{name:"White",hex:"#ffffff",glowRgba:"255, 255, 255",planetGlow:"rgba(255, 255, 255, 0.3)"},orange:{name:"Orange",hex:"#ff8800",glowRgba:"255, 136, 0",planetGlow:"rgba(255, 136, 0, 0.3)"}},n={turn:1,mapSize:"compact",difficulty:"easy",playerColor:"blue",aiColor:"red",planetNameTheme:"greek",influenceTransparency:.1,worldWidth:1500,worldHeight:1200,planets:[],travelingShips:[],pendingConquests:[],players:{player:{energy:100,minerals:100,food:100,score:0,shipsBuilt:0,enemyShipsDestroyed:0},enemy:{energy:100,minerals:100,food:100,score:0,shipsBuilt:0,enemyShipsDestroyed:0}},selectedPlanet:null,selectingDestination:!1,shipsToSend:null,sourcePlanet:null,selectedShipIds:new Set,battlePending:null,battleQueue:[],fleetTab:"stationed",gameOver:!1,mapSeed:null,currentSaveId:null,userId:null,username:null},M=null,h={x:0,y:0,zoom:1,minZoom:.1,maxZoom:3,isDragging:!1,lastX:0,lastY:0,pinchStartDist:0,pinchStartZoom:1},g,d,ee=[];function De(){g=document.getElementById("gameCanvas"),d=g.getContext("2d"),me(),window.addEventListener("resize",me),Xt(),Le()}function me(){if(g.width=window.innerWidth,g.height=window.innerHeight,n.worldWidth>0&&n.worldHeight>0){let e=g.width/n.worldWidth,t=g.height/n.worldHeight,o=Math.max(e,t);h.fitToScreenZoom=o,te()}}function te(){let e=g.width/h.zoom,t=g.height/h.zoom;if(e>=n.worldWidth)h.x=(n.worldWidth-e)/2;else{let o=n.worldWidth-e;h.x=Math.max(0,Math.min(h.x,o))}if(t>=n.worldHeight)h.y=(n.worldHeight-t)/2;else{let o=n.worldHeight-t;h.y=Math.max(0,Math.min(h.y,o))}}function Xt(){Kt(),document.querySelectorAll("[data-size]").forEach(r=>{r.addEventListener("click",()=>{document.querySelectorAll("[data-size]").forEach(a=>a.classList.remove("selected")),r.classList.add("selected"),n.mapSize=r.dataset.size})}),document.querySelectorAll("[data-difficulty]").forEach(r=>{r.addEventListener("click",()=>{document.querySelectorAll("[data-difficulty]").forEach(a=>a.classList.remove("selected")),r.classList.add("selected"),n.difficulty=r.dataset.difficulty})}),document.getElementById("playerColorPicker").querySelectorAll(".color-tile").forEach(r=>{r.addEventListener("click",()=>{let a=r.dataset.color;r.classList.contains("disabled")||(n.playerColor=a,V())})}),document.getElementById("aiColorPicker").querySelectorAll(".color-tile").forEach(r=>{r.addEventListener("click",()=>{let a=r.dataset.color;r.classList.contains("disabled")||(n.aiColor=a,V())})}),document.querySelectorAll("[data-planet-names]").forEach(r=>{r.addEventListener("click",()=>{document.querySelectorAll("[data-planet-names]").forEach(a=>a.classList.remove("selected")),r.classList.add("selected"),n.planetNameTheme=r.dataset.planetNames})});let o=document.getElementById("transparencySlider"),s=document.getElementById("transparencyValue");o.addEventListener("input",r=>{let a=parseInt(r.target.value);n.influenceTransparency=a/100,s.textContent=`${a}%`}),V(),o.value=Math.round(n.influenceTransparency*100),s.textContent=`${Math.round(n.influenceTransparency*100)}%`,document.getElementById("startBtn").addEventListener("click",()=>$e())}function V(){document.getElementById("playerColorPicker").querySelectorAll(".color-tile").forEach(o=>{let s=o.dataset.color;o.classList.remove("selected","disabled"),s===n.playerColor&&o.classList.add("selected"),s===n.aiColor&&o.classList.add("disabled")}),document.getElementById("aiColorPicker").querySelectorAll(".color-tile").forEach(o=>{let s=o.dataset.color;o.classList.remove("selected","disabled"),s===n.aiColor&&o.classList.add("selected"),s===n.playerColor&&o.classList.add("disabled")})}function $e(e=null){ye(),me(),n.mapSeed=e||ze(),M=new F(n.mapSeed),e||(n.currentSaveId=null),n.turn=1,n.travelingShips=[],n.pendingConquests=[],n.players={player:{energy:100,minerals:100,food:100,score:0,shipsBuilt:0,enemyShipsDestroyed:0},enemy:{energy:100,minerals:100,food:100,score:0,shipsBuilt:0,enemyShipsDestroyed:0}},n.selectedPlanet=null,n.selectingDestination=!1,n.shipsToSend=null,n.sourcePlanet=null,n.selectedShipIds=new Set,n.battlePending=null,n.battleQueue=[],n.fleetTab="stationed";let t=Ce[n.mapSize],o=g.width/g.height,s=t.baseArea;n.worldWidth=Math.sqrt(s*o),n.worldHeight=Math.sqrt(s/o);let r=g.width/n.worldWidth,a=g.height/n.worldHeight,i=Math.max(r,a);h.fitToScreenZoom=i,h.zoom=i;let l=g.width/h.zoom,c=g.height/h.zoom;h.x=(n.worldWidth-l)/2,h.y=(n.worldHeight-c)/2,te(),jt(t.planets),Le(),z(),document.getElementById("startScreen").style.display="none",document.getElementById("ui").style.display="flex",document.getElementById("zoomIndicator").style.display="block"}function jt(e){n.planets=[];let t=150,o=200,r=(Me[n.planetNameTheme]||Me.greek).names;for(let l=0;l<e;l++){let c,u,m,p=0;do{let S=M.random(),f=M.random();c=t+S*(n.worldWidth-t*2),u=t+f*(n.worldHeight-t*2),m=!0;for(let b of n.planets)if(Math.sqrt((c-b.x)**2+(u-b.y)**2)<o){m=!1;break}p++}while(!m&&p<100);let w=20+M.random()*25,v={id:l,name:r[l]||`Planet-${l}`,x:c,y:u,size:w,owner:null,population:0,maxPopulation:Math.floor(w*4),resources:{energy:Math.floor(M.random()*10)+5,minerals:Math.floor(M.random()*10)+5,food:Math.floor(M.random()*10)+5},ships:[],buildQueue:[],color:`hsl(${M.random()*360}, 60%, 50%)`};n.planets.push(v)}let a=n.planets[0];a.owner="player",a.population=50,a.ships=[{type:"scout",id:I(),hitPoints:y.scout.maxHitPoints,maxHitPoints:y.scout.maxHitPoints,owner:"player"},{type:"scout",id:I(),hitPoints:y.scout.maxHitPoints,maxHitPoints:y.scout.maxHitPoints,owner:"player"},{type:"frigate",id:I(),hitPoints:y.frigate.maxHitPoints,maxHitPoints:y.frigate.maxHitPoints,owner:"player"}];let i=n.planets[n.planets.length-1];i.owner="enemy",i.population=50,i.ships=[{type:"scout",id:I(),hitPoints:y.scout.maxHitPoints,maxHitPoints:y.scout.maxHitPoints,owner:"enemy"},{type:"scout",id:I(),hitPoints:y.scout.maxHitPoints,maxHitPoints:y.scout.maxHitPoints,owner:"enemy"},{type:"frigate",id:I(),hitPoints:y.frigate.maxHitPoints,maxHitPoints:y.frigate.maxHitPoints,owner:"enemy"}],h.x=a.x-g.width/2,h.y=a.y-g.height/2}function Le(){ee=[];for(let e=0;e<500;e++)ee.push({x:Math.random()*n.worldWidth,y:Math.random()*n.worldHeight,size:Math.random()*2,brightness:.3+Math.random()*.7})}function I(){return Math.random().toString(36).substr(2,9)}function O(e){let t=n.planets.filter(c=>c.owner===e),o=t.reduce((c,u)=>c+u.population,0),s=t.reduce((c,u)=>c+u.ships.filter(m=>m.owner===e).length,0),r=n.travelingShips.filter(c=>c.owner===e).reduce((c,u)=>c+u.ships.length,0),a=s+r,i=n.players[e];return t.length*100+o+a*10+i.enemyShipsDestroyed*20}function K(){return _e[n.playerColor]}function J(){return _e[n.aiColor]}function Ae(e){return e==="player"?K():e==="enemy"?J():null}function ye(){let e={playerColor:n.playerColor,aiColor:n.aiColor,influenceTransparency:n.influenceTransparency,planetNameTheme:n.planetNameTheme};localStorage.setItem("4xSpaceSettings",JSON.stringify(e))}function Kt(){let e=localStorage.getItem("4xSpaceSettings");if(e)try{let t=JSON.parse(e);n.playerColor=t.playerColor||"blue",n.aiColor=t.aiColor||"red",n.influenceTransparency=t.influenceTransparency||.25,n.planetNameTheme=t.planetNameTheme||"greek"}catch(t){console.error("Failed to load settings:",t)}}function He(){return{turn:n.turn,mapSize:n.mapSize,difficulty:n.difficulty,playerColor:n.playerColor,aiColor:n.aiColor,influenceTransparency:n.influenceTransparency,worldWidth:n.worldWidth,worldHeight:n.worldHeight,mapSeed:n.mapSeed,planets:n.planets.map(e=>({...e,ships:[...e.ships],buildQueue:[...e.buildQueue]})),travelingShips:n.travelingShips.map(e=>({...e,ships:[...e.ships]})),pendingConquests:[...n.pendingConquests],players:{player:{...n.players.player},enemy:{...n.players.enemy}},selectedShipIds:Array.from(n.selectedShipIds),selectedPlanetId:n.selectedPlanet?.id??null,fleetTab:n.fleetTab}}function Re(e){n.turn=e.turn,n.mapSize=e.mapSize,n.difficulty=e.difficulty,n.playerColor=e.playerColor,n.aiColor=e.aiColor,n.influenceTransparency=e.influenceTransparency,n.worldWidth=e.worldWidth,n.worldHeight=e.worldHeight,n.mapSeed=e.mapSeed,n.planets=e.planets,n.travelingShips=e.travelingShips,n.pendingConquests=e.pendingConquests,n.players=e.players,n.selectedShipIds=new Set(e.selectedShipIds||[]),n.selectedPlanet=e.selectedPlanetId!==null?n.planets.find(t=>t.id===e.selectedPlanetId):null,n.fleetTab=e.fleetTab||"stationed",n.selectingDestination=!1,n.shipsToSend=null,n.sourcePlanet=null,n.battlePending=null,n.battleQueue=[],M=new F(n.mapSeed)}function Oe(){return{mapSeed:n.mapSeed,mapSize:n.mapSize,worldWidth:n.worldWidth,worldHeight:n.worldHeight,planets:n.planets.map(e=>({id:e.id,name:e.name,x:e.x,y:e.y,size:e.size,owner:e.owner,population:e.population,maxPopulation:e.maxPopulation,color:e.color,shipCount:e.ships.length})),playerColor:n.playerColor,aiColor:n.aiColor,influenceTransparency:n.influenceTransparency}}function he(){let e=n.mapSeed,t=n.mapSize,o=n.difficulty;n.mapSize=t,n.difficulty=o,$e(e)}function q(e,t){n.userId=e,n.username=t}function qe(){n.userId=null,n.username=null,n.currentSaveId=null}function Ne(e){n.mapSeed=e}function Ge(){n.turn=1,n.planets=[],n.travelingShips=[],n.pendingConquests=[],n.players={player:{energy:100,minerals:100,food:100,score:0,shipsBuilt:0,enemyShipsDestroyed:0},enemy:{energy:100,minerals:100,food:100,score:0,shipsBuilt:0,enemyShipsDestroyed:0}},n.selectedPlanet=null,n.selectingDestination=!1,n.shipsToSend=null,n.sourcePlanet=null,n.selectedShipIds=new Set,n.battlePending=null,n.fleetTab="stationed",n.mapSeed=null,n.currentSaveId=null,n.gameOver=!1,n.planetNameTheme="greek"}function Fe(){te()}function Ve(){document.getElementById("zoomIndicator").textContent=`Zoom: ${Math.round(h.zoom*100)}%`}function ge(e,t){return{x:h.x+e/h.zoom,y:h.y+t/h.zoom}}function We(e,t){for(let o of n.planets)if(Math.sqrt((e-o.x)**2+(t-o.y)**2)<o.size+10)return o;return null}function Jt(e,t){let o=y[t].cost,s=n.players[e];return s.energy>=o.energy&&s.minerals>=o.minerals&&s.food>=o.food}function we(e,t){let o=y[e],s=Math.max(.5,1-t/200);return Math.max(o.minBuildTime,Math.ceil(o.baseBuildTime*s))}function Ze(e){if(!n.selectedPlanet)return;if(n.selectedPlanet.owner===null)return!1;if(n.selectedPlanet.owner!=="player"||!Jt("player",e))return;let t=y[e].cost,o=n.players.player;o.energy-=t.energy,o.minerals-=t.minerals,o.food-=t.food;let s=we(e,n.selectedPlanet.population);return n.selectedPlanet.buildQueue.push({id:I(),type:e,turnsRemaining:s}),!0}function Qe(e,t){let o=n.planets.find(r=>r.id==e);if(!o)return;let s=o.buildQueue.findIndex(r=>r.id===t);if(s!==-1){let r=o.buildQueue[s],a=y[r.type].cost;return n.players.player.energy+=Math.floor(a.energy*.5),n.players.player.minerals+=Math.floor(a.minerals*.5),n.players.player.food+=Math.floor(a.food*.5),o.buildQueue.splice(s,1),!0}return!1}function en(e,t){n.sourcePlanet=e,n.shipsToSend=t,n.selectingDestination=!0,document.getElementById("destinationHint").style.display="block",document.getElementById("gameContainer").classList.add("selecting-destination")}function Ue(){if(n.selectedShipIds.size===0)return;let e=n.selectedPlanet;if(!e)return;let t=e.ships.filter(o=>n.selectedShipIds.has(o.id)&&o.owner==="player");t.length>0&&en(e,t)}function Ye(){n.selectingDestination=!1,n.sourcePlanet=null,n.shipsToSend=null,n.selectedShipIds.clear(),document.getElementById("destinationHint").style.display="none",document.getElementById("gameContainer").classList.remove("selecting-destination")}function Xe(e){if(!n.sourcePlanet||!n.shipsToSend||!e)return;if(e===n.sourcePlanet){Ye();return}let t=Math.sqrt((e.x-n.sourcePlanet.x)**2+(e.y-n.sourcePlanet.y)**2),o=n.shipsToSend.reduce((r,a)=>r+y[a.type].speed,0)/n.shipsToSend.length,s=Math.max(1,Math.ceil(t/(o*100)));n.travelingShips.push({id:I(),ships:n.shipsToSend,fromPlanetId:n.sourcePlanet.id,targetPlanetId:e.id,turnsRemaining:s,totalTurns:s,owner:"player"});for(let r of n.shipsToSend){let a=n.sourcePlanet.ships.findIndex(i=>i.id===r.id);a!==-1&&n.sourcePlanet.ships.splice(a,1)}Ye()}function je(){n.selectedPlanet=null,Je()}function E(){document.getElementById("energyCount").textContent=Math.floor(n.players.player.energy),document.getElementById("mineralsCount").textContent=Math.floor(n.players.player.minerals),document.getElementById("foodCount").textContent=Math.floor(n.players.player.food),document.getElementById("turnCount").textContent=n.turn;let e=O("player");document.getElementById("scoreCount").textContent=e}function W(e){let t=document.getElementById("planetContent"),o=document.getElementById("selectedPlanetName");if(!e)return;o.textContent=e.name;let s=`
+        <div class="planet-stats">
+            <div class="stat">
+                <div class="stat-label">Owner</div>
+                <div>${e.owner||"Neutral"}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Population</div>
+                <div>${e.population}/${e.maxPopulation}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Ships</div>
+                <div>${e.ships.length}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Production</div>
+                <div>\u26A1${e.resources.energy} \u26CF\uFE0F${e.resources.minerals} \u{1F33F}${e.resources.food}</div>
+            </div>
+        </div>
+    `;t.innerHTML=s}function T(){let e=document.getElementById("fleetContent"),t=n.fleetTab,o="";if(t==="stationed"){if(n.selectedPlanet&&n.selectedPlanet.ships.length>0){let s=n.selectedPlanet.ships.filter(i=>i.owner==="player"),r=n.selectedPlanet.ships.filter(i=>i.owner!=="player"),a={};for(let i of s)a[i.type]||(a[i.type]={ships:[],selectedCount:0}),a[i.type].ships.push(i),n.selectedShipIds.has(i.id)&&a[i.type].selectedCount++;for(let[i,l]of Object.entries(a)){let c=y[i],u=l.ships.length,m=l.selectedCount,p=u-m,w=m>0;o+=`
+                    <div class="ship-group ${w?"has-selection":""}" onclick="window.toggleShipTypeSelection('${i}')">
+                        <div class="ship-group-icon">${c.icon}</div>
+                        <div class="ship-group-info">
+                            <span class="ship-group-name">${c.name}</span>
+                            <span class="ship-group-counts">
+                                <span class="available-count">${p}</span>
+                                ${m>0?`<span class="selected-count">+${m}</span>`:""}
+                            </span>
+                        </div>
+                    </div>
+                `}if(r.length>0){let i={};for(let l of r)i[l.type]||(i[l.type]=0),i[l.type]++;for(let[l,c]of Object.entries(i)){let u=y[l];o+=`
+                        <div class="ship-group enemy">
+                            <div class="ship-group-icon">${u.icon}</div>
+                            <div class="ship-group-info">
+                                <span class="ship-group-name">${u.name}</span>
+                                <span class="ship-group-counts">
+                                    <span class="enemy-count">${c}</span>
+                                </span>
+                            </div>
+                        </div>
+                    `}}n.selectedShipIds.size>0&&(o+=`
+                    <button class="send-ships-btn" onclick="window.sendSelectedShips()" style="grid-column: 1 / -1; margin-top: 10px; padding: 8px; background: linear-gradient(135deg, #0f8, #0c6); border: none; border-radius: 6px; color: #000; font-family: 'Orbitron', monospace; font-weight: 600; cursor: pointer;">
+                        SEND ${n.selectedShipIds.size} SHIP${n.selectedShipIds.size>1?"S":""}
+                    </button>
+                `)}}else if(t==="transit"){let s=n.travelingShips.filter(r=>r.owner==="player");for(let r of s){let a=n.planets.find(c=>c.id===r.fromPlanetId),i=n.planets.find(c=>c.id===r.targetPlanetId);o+=`
+                <div style="grid-column: 1 / -1; font-size:0.85rem; margin-bottom: 4px;">
+                    <div style="color:#0af;">${a?.name||"?"} \u2192 ${i?.name||"?"}</div>
+                    <div style="font-size:0.75rem;color:#888;">ETA: ${r.turnsRemaining} turns</div>
+                </div>
+            `;let l={};for(let c of r.ships)l[c.type]=(l[c.type]||0)+1;for(let[c,u]of Object.entries(l)){let m=y[c];o+=`
+                    <div class="ship-group">
+                        <div class="ship-group-icon">${m.icon}</div>
+                        <div class="ship-group-info">
+                            <span class="ship-group-name">${m.name}</span>
+                            <span class="ship-group-counts">
+                                <span class="available-count">${u}</span>
+                            </span>
+                        </div>
+                    </div>
+                `}}}e.innerHTML=o||'<p style="color:#888;text-align:center;padding:20px;grid-column: 1 / -1;">No ships</p>'}function N(){let e=n.selectedPlanet;if(!e||e.owner!=="player")return;let t=document.getElementById("shipyardContent"),o='<div class="build-options-section"><h4>Build Ships</h4><div class="build-options">';for(let[s,r]of Object.entries(y)){let a=r.cost,i=n.players.player.energy>=a.energy&&n.players.player.minerals>=a.minerals&&n.players.player.food>=a.food;o+=`
+            <button class="build-btn" ${i?"":"disabled"}
+                onclick="window.buildShipType('${s}')">
+                <div>
+                    <span>${r.icon}</span>
+                    <span>${r.name}</span>
+                </div>
+                <div class="build-cost">
+                    \u26A1${a.energy} \u26CF\uFE0F${a.minerals} \u{1F33F}${a.food}
+                </div>
+            </button>
+        `}if(o+="</div></div>",e.buildQueue.length>0){o+='<div class="build-queue"><h4>Queue ('+e.buildQueue.length+')</h4><div class="queue-grid">';let s=0;for(let r of e.buildQueue){let a=y[r.type];s+=r.turnsRemaining,o+=`
+                <div class="queue-item">
+                    <span>${a.icon} ${s}t</span>
+                    <button class="queue-cancel" onclick="window.cancelBuildItem('${e.id}', '${r.id}')">&times;</button>
+                </div>
+            `}o+="</div></div>"}t.innerHTML=o}function Ke(e){n.selectedPlanet=e,e?tn():Je()}function tn(){let e=document.getElementById("unifiedPanel");if(n.selectedPlanet){W(n.selectedPlanet),T();let t=document.querySelector(".shipyard-section");n.selectedPlanet.owner==="player"?(N(),t.style.display="block"):t.style.display="none",e.style.display="block"}}function Je(){document.getElementById("unifiedPanel").style.display="none"}function et(e){n.fleetTab=e,document.querySelectorAll(".fleet-tab").forEach(t=>{t.classList.remove("active"),t.dataset.tab===e&&t.classList.add("active")}),T()}function B(e){let t=document.getElementById("notifications"),o=document.createElement("div");o.className="notification",o.textContent=e,t.appendChild(o),setTimeout(()=>{o.remove()},3e3)}function tt(e,t,o=!1){let s=document.getElementById("battleDialog"),r=e.reduce((i,l)=>i+y[l.type].attack,0),a=t.ships.reduce((i,l)=>i+y[l.type].attack,0);o?s.innerHTML=`
+            <h2>\u{1F6A8} UNDER ATTACK!</h2>
+            <div class="battle-info">
+                <p><strong>Location:</strong> ${t.name}</p>
+                <p><strong>Enemy Fleet:</strong> ${e.length} ships (Power: ${r})</p>
+                <p><strong>Your Defenders:</strong> ${t.ships.length} ships (Power: ${a})</p>
+            </div>
+            <div class="battle-buttons">
+                <button class="battle-btn fight" onclick="window.resolveBattle('fight')">\u{1F6E1}\uFE0F DEFEND</button>
+                <button class="battle-btn withdraw" onclick="window.resolveBattle('withdraw')">\u{1F3C3} RETREAT</button>
+            </div>
+        `:s.innerHTML=`
+            <h2>\u2694\uFE0F BATTLE!</h2>
+            <div class="battle-info">
+                <p><strong>Target:</strong> ${t.name}</p>
+                <p><strong>Your Fleet:</strong> ${e.length} ships (Power: ${r})</p>
+                <p><strong>Defenders:</strong> ${t.ships.length} ships (Power: ${a})</p>
+            </div>
+            <div class="battle-buttons">
+                <button class="battle-btn fight" onclick="window.resolveBattle('fight')">\u2694\uFE0F ATTACK</button>
+                <button class="battle-btn withdraw" onclick="window.resolveBattle('withdraw')">\u{1F3C3} WITHDRAW</button>
+            </div>
+        `,s.style.display="block"}function nt(e){document.getElementById("battleDialog").style.display="none",document.getElementById("battleResultsDialog").style.display="none",document.getElementById("unifiedPanel").style.display="none";let t=document.getElementById("gameOverScreen");t.className=e?"victory":"defeat",document.getElementById("gameOverTitle").textContent=e?"VICTORY!":"DEFEAT",document.getElementById("gameOverMessage").textContent=e?"You have conquered the galaxy!":"Your empire has fallen...";let o=O("player"),s=document.getElementById("gameOverScore");s.innerHTML=`
+        <div class="final-score">Final Score: <span class="score-value">${o.toLocaleString()}</span></div>
+        <div class="final-turn">Turn: ${n.turn}</div>
+    `;let r=document.getElementById("gameOverLeaderboardBtn");r&&(r.style.display=n.userId?"block":"none"),t.style.display="flex"}function st(e){if(!n.battlePending)return;let{attackingShips:t,planet:o,isDefending:s}=n.battlePending;document.getElementById("battleDialog").style.display="none";let r=null;e==="fight"?(r=ne(t,o.ships,o),nn(r,s)):e==="withdraw"&&on(t,o,s),n.battlePending=null}function nn(e,t){let o=document.getElementById("battleResultsDialog"),s="",r="";t?e.victory?(s="\u2694\uFE0F DEFEAT!",r="Enemy forces have overwhelmed your defenses!"):(s="\u{1F6E1}\uFE0F VICTORY!",r="You successfully repelled the attack!"):e.victory?(s="\u2694\uFE0F VICTORY!",r="Your forces prevailed!",e.conquered?r+=" Planet conquered!":e.conquering&&(r+=" Conquest in progress!")):(s="\u2694\uFE0F DEFEAT!",r="Your attack was repelled!");let a='<div class="casualties-grid">';if(a+='<div class="casualty-side">',a+=`<h4>${t?"Enemy":"Your"} Forces</h4>`,a+=`<div class="casualty-stat"><span>Ships Destroyed:</span> <span class="stat-value">${e.attackersDestroyed}</span></div>`,a+=`<div class="casualty-stat"><span>Ships Survived:</span> <span class="stat-value">${e.attackersSurvived}</span></div>`,e.damagedAttackers.length>0){a+='<div class="damaged-ships"><strong>Damaged Ships:</strong>';for(let i of e.damagedAttackers){let l=y[i.type],c=Math.round(i.hitPoints/l.maxHitPoints*100);a+=`<div>${l.icon} ${l.name} (${c}% HP)</div>`}a+="</div>"}if(a+="</div>",a+='<div class="casualty-side">',a+=`<h4>${t?"Your":"Enemy"} Forces</h4>`,a+=`<div class="casualty-stat"><span>Ships Destroyed:</span> <span class="stat-value">${e.defendersDestroyed}</span></div>`,a+=`<div class="casualty-stat"><span>Ships Survived:</span> <span class="stat-value">${e.defendersSurvived}</span></div>`,e.damagedDefenders.length>0){a+='<div class="damaged-ships"><strong>Damaged Ships:</strong>';for(let i of e.damagedDefenders){let l=y[i.type],c=Math.round(i.hitPoints/l.maxHitPoints*100);a+=`<div>${l.icon} ${l.name} (${c}% HP)</div>`}a+="</div>"}a+="</div>",a+="</div>",o.innerHTML=`
+        <h2>${s}</h2>
+        <p class="battle-summary">${r}</p>
+        ${a}
+        <button class="battle-results-btn" onclick="window.closeBattleResults()">CONTINUE</button>
+    `,o.style.display="block"}function on(e,t,o){let s=t.ships,a=ve(s)*(.3+Math.random()*.1),i=e.map(c=>({...c})),l=[];if(Se(i,a,l),i=i.filter(c=>c.hitPoints>0),o){let c=n.planets.filter(u=>u.owner==="player"&&u.id!==t.id);if(c.length===0)B("\u{1F3C3} No friendly planets to retreat to! Ships destroyed!"),t.ships=t.ships.filter(u=>u.owner!=="player");else if(c.length===1){let u=c[0];t.ships=t.ships.filter(p=>p.owner!=="player"),u.ships.push(...i);let m=l.length;B(`\u{1F3C3} Retreated to ${u.name}! ${m} ships lost during retreat.`)}else n.retreatingShips=i,n.retreatSource=t,n.retreatCasualties=l.length,ot(c,l.length)}else{let c=n.battlePending;if(c&&c.retreatOptions){let u=c.retreatOptions;if(u.length===1){let m=u[0];m.ships.push(...i);let p=l.length;B(`\u{1F3C3} Withdrew to ${m.name}! ${p} ships lost during retreat.`)}else n.retreatingShips=i,n.retreatCasualties=l.length,ot(u,l.length)}else{let u=l.length;B(`\u{1F3C3} Withdrew from battle! ${u} ships lost during retreat.`)}}}function ot(e,t){let o=document.getElementById("battleDialog"),s="";for(let r of e)s+=`
+            <button class="battle-btn" style="width: 100%; margin: 5px 0;"
+                onclick="window.completeRetreat('${r.id}')">
+                Retreat to ${r.name}
+            </button>
+        `;o.innerHTML=`
+        <h2>\u{1F3C3} SELECT RETREAT DESTINATION</h2>
+        <div class="battle-info">
+            <p>${t} ships were destroyed during the retreat.</p>
+            <p>Choose a friendly planet to retreat to:</p>
+        </div>
+        <div class="battle-buttons" style="flex-direction: column;">
+            ${s}
+        </div>
+    `,o.style.display="block"}function ne(e,t,o){let s=[...e],r=[...t],a=[],i=[],l=[],c=[],u=s.filter(f=>f.type==="colonizer"),m=s.filter(f=>f.type!=="colonizer");if(u.length>0&&m.length===0&&r.length>0){for(let f of u)a.push({type:f.type,owner:f.owner});s=s.filter(f=>f.type!=="colonizer")}let p=r.filter(f=>f.type==="colonizer"),w=r.filter(f=>f.type!=="colonizer");if(p.length>0&&w.length===0&&s.length>0){for(let f of p)i.push({type:f.type,owner:f.owner});r=r.filter(f=>f.type!=="colonizer")}if(o.owner){for(let f of r)if(f.type!=="colonizer"){let b=y[f.type];f.hitPoints=Math.min(f.hitPoints*1.1,b.maxHitPoints)}}let v=sn(s,r,null);for(let f of v.destroyedAttackers){a.push({type:f.type,owner:f.owner});let b=t[0]?.owner;b&&n.players[b]&&n.players[b].enemyShipsDestroyed++}for(let f of v.destroyedDefenders){i.push({type:f.type,owner:f.owner});let b=e[0]?.owner;b&&n.players[b]&&n.players[b].enemyShipsDestroyed++}for(let f of v.survivingAttackers){let b=y[f.type];f.hitPoints<b.maxHitPoints&&l.push({type:f.type,owner:f.owner,hitPoints:f.hitPoints})}for(let f of v.survivingDefenders){let b=y[f.type];f.hitPoints<b.maxHitPoints&&c.push({type:f.type,owner:f.owner,hitPoints:f.hitPoints})}s=v.survivingAttackers,r=v.survivingDefenders,o.ships=r;let S={victory:s.length>0,attackersSurvived:s.length,defendersSurvived:r.length,attackersDestroyed:a.length,defendersDestroyed:i.length,destroyedAttackers:a,destroyedDefenders:i,damagedAttackers:l,damagedDefenders:c};if(s.length>0&&r.length===0){let f=s.some(x=>x.type==="colonizer"),b=o.owner;if(o.owner===null)if(f){let x=e[0].owner;o.owner=x,o.population=10,o.ships=s.filter(k=>k.type!=="colonizer"),S.conquered=!0}else o.ships=s;else if(o.buildQueue=[],f){let x=e[0].owner;o.ships=s,n.pendingConquests.push({planetId:o.id,newOwner:x,turnsRemaining:3}),S.conquering=!0}else o.ships=s,S.occupied=!0,n.attackedPlanets||(n.attackedPlanets=[]),n.attackedPlanets.push({planetId:o.id,previousOwner:b})}else s.length>0&&(o.ships=[...r,...s]);return S}function ve(e){let t=0;for(let o of e){if(o.type==="colonizer")continue;let s=y[o.type];t+=s.attack}return t}function sn(e,t,o){let s=[],r=[],a=[],i=[],l=e.filter(p=>p.type!=="colonizer").map(p=>({...p})),c=t.filter(p=>p.type!=="colonizer").map(p=>({...p})),u=0,m=50;for(;l.length>0&&c.length>0&&u<m;){u++;let w=ve(l)*(.85+Math.random()*.3);if(Se(c,w,i),c=c.filter(f=>f.hitPoints>0),c.length===0)break;let S=ve(c)*(.85+Math.random()*.3);Se(l,S,a),l=l.filter(f=>f.hitPoints>0)}for(let p of l)s.push(p);for(let p of c)r.push(p);if(l.length>0)for(let p of e)p.type==="colonizer"&&s.push(p);else for(let p of e)p.type==="colonizer"&&a.push({type:p.type,owner:p.owner});if(c.length>0)for(let p of t)p.type==="colonizer"&&r.push(p);else for(let p of t)p.type==="colonizer"&&i.push({type:p.type,owner:p.owner});return{survivingAttackers:s,survivingDefenders:r,destroyedAttackers:a,destroyedDefenders:i}}function Se(e,t,o){let s=t;for(;s>0&&e.length>0;){let r=e.filter(m=>m.type!=="colonizer"),a=r.length>0?r:e,i=a.reduce((m,p)=>m+p.hitPoints,0);if(i<=0)break;let l=Math.random()*i,c=null;for(let m=0;m<a.length;m++)if(l-=a[m].hitPoints,l<=0){c=a[m];break}c||(c=a[a.length-1]);let u=Math.min(s,c.hitPoints);if(c.hitPoints-=u,s-=u,c.hitPoints<=0){o.push({type:c.type,owner:c.owner});let m=e.findIndex(p=>p.id===c.id);m!==-1&&e.splice(m,1)}}}function rt(e){let t=n.planets.find(o=>o.id===e);!t||!n.retreatingShips||(n.retreatSource&&(n.retreatSource.ships=n.retreatSource.ships.filter(o=>o.owner!=="player")),t.ships.push(...n.retreatingShips),B(`\u{1F3C3} Retreated to ${t.name}! ${n.retreatCasualties} ships lost during retreat.`),n.retreatingShips=null,n.retreatSource=null,n.retreatCasualties=0,document.getElementById("battleDialog").style.display="none")}function at(){for(let e=n.pendingConquests.length-1;e>=0;e--){let t=n.pendingConquests[e],o=n.planets.find(r=>r.id===t.planetId);if(!o){n.pendingConquests.splice(e,1);continue}if(o.ships.filter(r=>r.owner===t.newOwner).length===0){n.pendingConquests.splice(e,1);continue}t.turnsRemaining--,t.turnsRemaining<=0&&(o.owner=t.newOwner,o.population=Math.max(10,Math.floor(o.population*.3)),n.pendingConquests.splice(e,1))}}function it(){throw new Error("Accounts and cloud saves are disabled in this playtest.")}var P={auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:it,rpc:it};async function ct(){if(!n.userId)return{success:!1,error:"Not authenticated"};if(n.gameOver)return{success:!1,error:"Game is over"};let e=He(),t={user_id:n.userId,map_seed:n.mapSeed,map_size:n.mapSize,difficulty:n.difficulty,player_color:n.playerColor,ai_color:n.aiColor,current_turn:n.turn,player_score:O("player"),player_planets:lt("player"),enemy_planets:lt("enemy"),game_state:e,updated_at:new Date().toISOString()},o;if(n.currentSaveId){let{data:s,error:r}=await P.from("saved_games").update(t).eq("id",n.currentSaveId).eq("user_id",n.userId).select().single();o={data:s,error:r}}else{let{data:s,error:r}=await P.from("saved_games").insert(t).select().single();s&&(n.currentSaveId=s.id),o={data:s,error:r}}return o.error?(console.error("Error saving game:",o.error),{success:!1,error:o.error}):{success:!0,saveId:o.data.id}}function lt(e){return n.planets.filter(t=>t.owner===e).length}async function dt(e){if(!n.userId)return{success:!1,error:"Not authenticated"};let{data:t,error:o}=await P.from("saved_games").select("*").eq("id",e).eq("user_id",n.userId).single();return o?(console.error("Error loading saved game:",o),{success:!1,error:o}):t?(Re(t.game_state),n.currentSaveId=t.id,{success:!0,data:t}):{success:!1,error:"Save not found"}}async function ut(e){if(!n.userId)return{success:!1,error:"Not authenticated"};let{error:t}=await P.from("saved_games").delete().eq("id",e).eq("user_id",n.userId);return t?(console.error("Error deleting saved game:",t),{success:!1,error:t}):(n.currentSaveId===e&&(n.currentSaveId=null),{success:!0})}async function pt(){if(!n.userId)return{success:!1,saves:[],error:"Not authenticated"};let{data:e,error:t}=await P.from("saved_games").select("id, map_seed, map_size, difficulty, player_color, ai_color, current_turn, player_score, player_planets, enemy_planets, created_at, updated_at").eq("user_id",n.userId).order("updated_at",{ascending:!1});return t?(console.error("Error listing saved games:",t),{success:!1,saves:[],error:t}):{success:!0,saves:e||[]}}async function be(e){if(!n.userId)return{success:!1,error:"Not authenticated"};let t=rn();if(e){let o={user_id:n.userId,username:n.username,map_seed:n.mapSeed,map_size:n.mapSize,difficulty:n.difficulty,player_color:n.playerColor,ai_color:n.aiColor,influence_transparency:n.influenceTransparency,final_score:O("player"),final_turn:n.turn,victory:e,planets_owned:t.planetsOwned,ships_built:t.shipsBuilt,enemy_ships_destroyed:t.enemyShipsDestroyed,final_map_state:Oe()},{error:s}=await P.from("completed_games").insert(o);s&&console.error("Error saving completed game:",s)}if(n.currentSaveId){let{error:o}=await P.from("saved_games").delete().eq("id",n.currentSaveId).eq("user_id",n.userId);o&&console.error("Error deleting save after game completion:",o),n.currentSaveId=null}return{success:!0}}function rn(){let e=n.planets.filter(s=>s.owner==="player"),t=n.planets.reduce((s,r)=>s+r.ships.filter(a=>a.owner==="player").length,0),o=n.travelingShips.filter(s=>s.owner==="player").reduce((s,r)=>s+r.ships.length,0);return{planetsOwned:e.length,shipsBuilt:n.players.player.shipsBuilt||t+o,enemyShipsDestroyed:n.players.player.enemyShipsDestroyed||0}}function oe(){n.currentSaveId=null}async function ft(){n.turn++,an(),ln(),cn(),un(),at(),pn(),n.userId&&!n.gameOver&&ct().catch(e=>console.error("Auto-save failed:",e))}function an(){for(let e of n.planets){if(e.buildQueue.length===0||!e.owner)continue;let t=e.buildQueue[0];if(t.turnsRemaining--,t.turnsRemaining<=0){let o={id:I(),type:t.type,hitPoints:y[t.type].maxHitPoints,maxHitPoints:y[t.type].maxHitPoints,owner:e.owner};e.buildQueue.shift(),n.players[e.owner].shipsBuilt++;let s=e.owner==="player"?"enemy":"player",r=e.ships.filter(a=>a.owner===s);if(r.length>0){e.ships.push(o);let a=n.pendingConquests.findIndex(i=>i.planetId===e.id);a!==-1&&n.pendingConquests.splice(a,1),e.owner==="player"?n.battleQueue.push({attackingShips:r,planet:e,isDefending:!0}):ne([o],r,e)}else e.ships.push(o)}}}function ln(){let e=new Map;for(let t=n.travelingShips.length-1;t>=0;t--){let o=n.travelingShips[t];if(o.turnsRemaining--,o.turnsRemaining<=0){let s=`${o.targetPlanetId}_${o.owner}`;e.has(s)||e.set(s,{targetPlanetId:o.targetPlanetId,owner:o.owner,ships:[],fromPlanetId:o.fromPlanetId}),e.get(s).ships.push(...o.ships),n.travelingShips.splice(t,1)}}for(let t of e.values())dn(t)}function cn(){for(let t of n.planets)if(t.owner)for(let o of t.ships){if(o.owner!==t.owner)continue;let s=y[o.type];o.hitPoints<s.maxHitPoints&&(o.hitPoints=Math.min(s.maxHitPoints,o.hitPoints+.2))}}function dn(e){let t=n.planets.find(r=>r.id===e.targetPlanetId);if(!t)return;if(!t.owner&&!t.ships.some(a=>a.owner!==e.owner)){let a=e.ships.find(i=>i.type==="colonizer");if(a){t.owner=e.owner,t.population=10,t.ships.push(...e.ships.filter(i=>i.id!==a.id));return}}let o=t.owner&&t.owner!==e.owner,s=t.ships.some(r=>r.owner!==e.owner);if(o||s)if(e.owner==="player"){let r=n.planets.find(i=>i.id===e.fromPlanetId),a=n.planets.filter(i=>i.owner==="player"&&i.id!==t.id);r&&r.owner==="player"&&!a.includes(r)&&a.unshift(r),n.battleQueue.push({attackingShips:e.ships,planet:t,isDefending:!1,retreatOptions:a})}else t.owner==="player"||t.ships.some(r=>r.owner==="player")?n.battleQueue.push({attackingShips:e.ships,planet:t,isDefending:!0}):ne(e.ships,t.ships,t);else t.ships.push(...e.ships)}function un(){for(let e of["player","enemy"]){let t=n.planets.filter(a=>a.owner===e),o=0,s=0,r=0;for(let a of t)if(o+=a.resources.energy,s+=a.resources.minerals,r+=a.resources.food,a.population<a.maxPopulation){let i=a.resources.food/5,l=Math.floor(1+i);a.population=Math.min(a.maxPopulation,a.population+l)}n.players[e].energy+=o,n.players[e].minerals+=s,n.players[e].food+=r}}function pn(){if(n.attackedPlanets&&n.attackedPlanets.length>0){for(let e of n.attackedPlanets){let t=n.planets.find(s=>s.id===e.planetId);if(!t)continue;t.ships.filter(s=>s.owner===e.previousOwner).length===0&&(t.owner=null,t.buildQueue=[])}n.attackedPlanets=[]}for(let e of n.planets){if(!e.owner||e.ships.filter(a=>a.owner===e.owner).length>0||e.population>0||e.buildQueue.some(a=>a.turnsRemaining===1)||n.travelingShips.some(a=>a.targetPlanetId===e.id&&a.owner===e.owner&&a.turnsRemaining===1))continue;n.planets.some(a=>a.ships.some(i=>i.owner===e.owner&&i.type==="colonizer"))||n.travelingShips.some(a=>a.owner===e.owner&&a.ships.some(i=>i.type==="colonizer"))||(e.owner=null)}}function mt(){let e=n.planets.filter(r=>r.owner==="player"),t=n.planets.filter(r=>r.owner==="enemy"),o=n.planets.some(r=>r.ships.some(a=>a.owner==="player"&&a.type==="colonizer"))||n.travelingShips.some(r=>r.owner==="player"&&r.ships.some(a=>a.type==="colonizer")),s=n.planets.some(r=>r.ships.some(a=>a.owner==="enemy"&&a.type==="colonizer"))||n.travelingShips.some(r=>r.owner==="enemy"&&r.ships.some(a=>a.type==="colonizer"));return e.length===0&&!o?{gameOver:!0,victory:!1}:t.length===0&&!s?{gameOver:!0,victory:!0}:{gameOver:!1}}var G=[];function ht(){let e=Be[n.difficulty],t=n.planets.filter(o=>o.owner==="enemy");for(let o of t)Math.random()<e.buildEfficiency&&fn(o,e);if(e.fleetCoordination)mn(t,e);else for(let o of t)o.ships.length>0&&Math.random()<e.aggressiveness&&yn(o,e);G=G.filter(o=>n.turn-o.turn<3)}function fn(e,t){let o=Sn("enemy"),s=wt("player"),r=null;if(Math.random()<t.expansionPriority&&Y("colonizer","enemy")?r="colonizer":s>o*.7&&Math.random()<t.militaryPriority?Y("battleship","enemy")?r="battleship":Y("frigate","enemy")?r="frigate":Y("scout","enemy")&&(r="scout"):Y("scout","enemy")&&(r="scout"),r){let a=y[r].cost,i=n.players.enemy;i.energy-=a.energy,i.minerals-=a.minerals,i.food-=a.food;let l=we(r,e.population);e.buildQueue.push({id:I(),type:r,turnsRemaining:l})}}function mn(e,t){let o=n.planets.filter(a=>a.owner===null),s=n.planets.filter(a=>a.owner==="player");if(t.counterAttackEnabled&&G.length>0){let a=vn();if(a&&Math.random()<t.aggressiveness){yt(e,a,t);return}}if(Math.random()<t.aggressiveness&&s.length>0){let a=se(s,e,t,"attack");a&&yt(e,a,t)}else if(o.length>0)for(let a of e)Math.random()<t.aggressiveness&&hn(a,o,t)}function yt(e,t,o){let s=Pe(t),r=0,a=[];for(let c of e){let u=gt(c,o),m=u.reduce((p,w)=>p+y[w.type].attack,0);m>0&&(a.push({planet:c,ships:u,strength:m}),r+=m)}let i=s*o.overkillFactor;if(r<i)return;let l=0;for(let{planet:c,ships:u}of a){if(l>=i*1.2)break;let m=u.slice(0,Math.ceil(u.length*o.attackForceRatio));m.length>0&&(xe(c,t,m),l+=m.reduce((p,w)=>p+y[w.type].attack,0))}}function yn(e,t){let o=n.planets.filter(a=>a.owner===null),s=n.planets.filter(a=>a.owner==="player"),r=null;if(Math.random()<t.aggressiveness&&s.length>0?r=se(s,[e],t,"attack"):o.length>0&&(r=se(o,[e],t,"colonize")),r){let a=[];if(e.ships.some(l=>l.type==="colonizer")&&r.owner!=="player"){let l=e.ships.find(u=>u.type==="colonizer");a.push(l);let c=e.ships.filter(u=>u.type!=="colonizer").slice(0,t.escortSize);a.push(...c)}else{let l=gt(e,t),c=Pe(r);if(l.reduce((m,p)=>m+y[p.type].attack,0)>=c*t.overkillFactor){let m=Math.ceil(l.length*t.attackForceRatio);a.push(...l.slice(0,m))}}a.length>0&&xe(e,r,a)}}function hn(e,t,o){if(!e.ships.some(u=>u.type==="colonizer"))return;let r=se(t,[e],o,"colonize");if(!r)return;let a=[],i=e.ships.find(u=>u.type==="colonizer");a.push(i);let l=e.ships.filter(u=>u.type!=="colonizer"&&y[u.type].attack>0),c=Math.min(l.length,o.escortSize);a.push(...l.slice(0,c)),xe(e,r,a)}function se(e,t,o,s){if(e.length===0)return null;switch(o.targetingStrategy){case"random":return e[Math.floor(Math.random()*e.length)];case"nearest":return s==="colonize"?vt(t[0],e):St(e);case"optimal":return s==="colonize"?gn(t[0],e):wn(e,t);default:return e[0]}}function gn(e,t){let o=null,s=-1/0;for(let r of t){let a=Math.sqrt((r.x-e.x)**2+(r.y-e.y)**2),i=(r.resources?.energy||5)+(r.resources?.minerals||5)+(r.resources?.food||5),l=a/100,c=i-l;c>s&&(s=c,o=r)}return o||t[0]}function wn(e,t){let o=null,s=-1/0;for(let r of e){let a=Pe(r),l=(r.population||1)*10,c=a*2,u=l-c;u>s&&(s=u,o=r)}return o||St(e)}function vn(){if(G.length===0)return null;let e=n.planets.filter(s=>s.owner==="player");if(e.length===0)return null;let t=G[G.length-1].planetId,o=n.planets.find(s=>s.id===t);return o?vt(o,e):null}function gt(e,t){let o=e.ships.filter(a=>y[a.type].attack>0),s=Math.floor(o.length*t.homeDefenseRatio);return o.slice(0,o.length-s)}function Pe(e){return e.ships.reduce((t,o)=>t+y[o.type].attack,0)}function xe(e,t,o){let s=Math.sqrt((t.x-e.x)**2+(t.y-e.y)**2),r=o.reduce((i,l)=>i+y[l.type].speed,0)/o.length,a=Math.max(1,Math.ceil(s/(r*100)));n.travelingShips.push({id:I(),ships:o,fromPlanetId:e.id,targetPlanetId:t.id,turnsRemaining:a,totalTurns:a,owner:"enemy"});for(let i of o){let l=e.ships.findIndex(c=>c.id===i.id);l!==-1&&e.ships.splice(l,1)}}function Y(e,t){let o=y[e].cost,s=n.players[t];return s.energy>=o.energy&&s.minerals>=o.minerals&&s.food>=o.food}function wt(e){let t=0;for(let o of n.planets.filter(s=>s.owner===e))t+=o.ships.filter(s=>y[s.type].attack>0).length;return t}function Sn(e){return wt(e)}function vt(e,t){let o=null,s=1/0;for(let r of t){let a=Math.sqrt((r.x-e.x)**2+(r.y-e.y)**2);a<s&&(s=a,o=r)}return o}function St(e){let t=null,o=1/0;for(let s of e){let r=s.ships.reduce((a,i)=>a+y[i.type].attack,0);r<o&&(o=r,t=s)}return t||e[0]}function Pt(){g.addEventListener("pointerdown",xn),g.addEventListener("pointermove",In),g.addEventListener("pointerup",Ie),g.addEventListener("pointercancel",Ie),g.addEventListener("lostpointercapture",Ie),g.addEventListener("wheel",En,{passive:!1}),document.getElementById("endTurnBtn").addEventListener("click",Bn),document.getElementById("settingsBtn").addEventListener("click",xt);let e=document.getElementById("gameTransparencySlider"),t=document.getElementById("gameTransparencyValue");e.addEventListener("input",s=>{let r=parseInt(s.target.value);n.influenceTransparency=r/100,t.textContent=`${r}%`,ye(),z()}),document.getElementById("influenceZonesToggle").addEventListener("change",s=>{Pn()}),document.addEventListener("keydown",bn)}function bn(e){(e.key==="s"||e.key==="S")&&(document.getElementById("settingsOverlay").classList.contains("active")||xt()),e.key==="Escape"&&document.getElementById("settingsOverlay").classList.contains("active")&&closeSettings()}function Pn(){let e=Te(),t=document.getElementById("influenceZonesToggle");t.checked!==e&&(t.checked=e),e?B("\u{1F5FA}\uFE0F Influence zones enabled"):B("\u{1F5FA}\uFE0F Influence zones disabled")}function xt(){let e=document.getElementById("settingsOverlay"),t=document.getElementById("gameTransparencySlider"),o=document.getElementById("gameTransparencyValue"),s=document.getElementById("influenceZonesToggle"),r=Math.round(n.influenceTransparency*100);t.value=r,o.textContent=`${r}%`,s.checked=R,e.classList.add("active")}window.closeSettings=function(){document.getElementById("settingsOverlay").classList.remove("active")};var C=new Map,L=null;function ie(e){let t=g.getBoundingClientRect();return{x:e.clientX-t.left,y:e.clientY-t.top}}function xn(e){if(e.button!==0||C.has(e.pointerId))return;let t=ie(e);C.set(e.pointerId,t),L=C.size===1?t:null,g.setPointerCapture(e.pointerId)}function bt(e,t){return{x:(e.x+t.x)/2,y:(e.y+t.y)/2}}function re(e,t){return Math.hypot(e.x-t.x,e.y-t.y)}function ae(e,t,o=h.zoom){let s=ge(e.x,e.y),r=h.zoom;h.zoom=Math.min(h.maxZoom,Math.max(h.minZoom,o)),h.x=s.x-t.x/h.zoom,h.y=s.y-t.y/h.zoom,Fe(),h.zoom!==r&&Ve()}function In(e){let t=C.get(e.pointerId);if(!t)return;let o=ie(e),s=[...C.values()];if(C.set(e.pointerId,o),C.size===1)if(L){let r=e.pointerType==="mouse"?5:10;if(re(L,o)<=r)return;let a=L;L=null,ae(a,o)}else ae(t,o);else if(C.size===2){let r=[...C.values()],a=re(...s),i=a>=1?re(...r)/a:1;ae(bt(...s),bt(...r),h.zoom*i)}}function Ie(e){if(!C.has(e.pointerId))return;let t=L;if(C.delete(e.pointerId),L=null,e.type!=="pointerup"||!t||C.size!==0)return;let o=ie(e),s=e.pointerType==="mouse"?5:10;re(t,o)<=s&&Cn(o)}function En(e){e.preventDefault();let t=ie(e);ae(t,t,h.zoom*(e.deltaY<0?1.1:.9))}function Cn(e){let t=ge(e.x,e.y),o=We(t.x,t.y);o&&(n.selectingDestination?(Xe(o),E(),T()):Ke(n.selectedPlanet===o?null:o))}async function Bn(){await ft(),z(),ht();let e=mt();e.gameOver&&(n.gameOver=!0,n.userId&&be(e.victory).catch(t=>console.error("Failed to save game completion:",t)),nt(e.victory)),It(),E(),n.selectedPlanet&&(W(n.selectedPlanet),T(),n.selectedPlanet.owner==="player"&&N())}window.closePlanetPanel=je;window.switchFleetTab=et;window.buildShipType=e=>{Ze(e)&&(B(`Building ${y[e].name}`),E(),N())};window.cancelBuildItem=(e,t)=>{Qe(e,t)&&(B("Build cancelled (50% refund)"),E(),N())};window.resolveBattle=e=>{st(e),E()};window.toggleShipSelection=e=>{n.selectedShipIds.has(e)?n.selectedShipIds.delete(e):n.selectedShipIds.add(e),T()};window.toggleShipTypeSelection=e=>{if(!n.selectedPlanet)return;let t=n.selectedPlanet.ships.filter(s=>s.owner==="player"&&s.type===e);if(t.length===0)return;let o=t.find(s=>!n.selectedShipIds.has(s.id));if(o)n.selectedShipIds.add(o.id);else{let s=t.filter(r=>n.selectedShipIds.has(r.id));s.length>0&&n.selectedShipIds.delete(s[s.length-1].id)}T()};window.sendSelectedShips=()=>{Ue(),T()};window.closeBattleResults=()=>{document.getElementById("battleResultsDialog").style.display="none",E(),n.selectedPlanet&&(W(n.selectedPlanet),T(),n.selectedPlanet.owner==="player"&&N()),It()};function It(){n.battleQueue.length>0&&(n.battlePending=n.battleQueue.shift(),tt(n.battlePending.attackingShips,n.battlePending.planet,n.battlePending.isDefending))}window.completeRetreat=e=>{rt(e),E(),n.selectedPlanet&&(W(n.selectedPlanet),T())};function Ee(){Tn(),requestAnimationFrame(Ee)}function Tn(){d.clearRect(0,0,g.width,g.height);let e=d.createRadialGradient(g.width*.3,g.height*.2,0,g.width*.5,g.height*.5,g.width);e.addColorStop(0,"#0a1628"),e.addColorStop(.5,"#050a12"),e.addColorStop(1,"#000"),d.fillStyle=e,d.fillRect(0,0,g.width,g.height),d.save(),d.scale(h.zoom,h.zoom),d.translate(-h.x,-h.y);for(let t of ee)d.fillStyle=`rgba(255, 255, 255, ${t.brightness})`,d.beginPath(),d.arc(t.x,t.y,t.size,0,Math.PI*2),d.fill();d.restore(),ke(d),d.save(),d.scale(h.zoom,h.zoom),d.translate(-h.x,-h.y);for(let t of n.travelingShips)Mn(t);for(let t of n.planets)kn(t);if(n.selectingDestination&&n.sourcePlanet)for(let t of n.planets)t!==n.sourcePlanet&&_n(t);d.restore()}function kn(e){let t=e.x,o=e.y,s=e.size;if(e.owner){let a=Ae(e.owner),i=a?a.planetGlow:"rgba(255, 255, 255, 0.3)",l=d.createRadialGradient(t,o,s*.5,t,o,s*2);l.addColorStop(0,i),l.addColorStop(1,"transparent"),d.fillStyle=l,d.beginPath(),d.arc(t,o,s*2,0,Math.PI*2),d.fill()}let r=d.createRadialGradient(t-s*.3,o-s*.3,0,t,o,s);if(r.addColorStop(0,e.color),r.addColorStop(1,Dn(e.color,-40)),d.fillStyle=r,d.beginPath(),d.arc(t,o,s,0,Math.PI*2),d.fill(),n.selectedPlanet===e&&(d.strokeStyle="#fff",d.lineWidth=3,d.setLineDash([5,5]),d.beginPath(),d.arc(t,o,s+8,0,Math.PI*2),d.stroke(),d.setLineDash([])),d.fillStyle="#fff",d.font=`${12/h.zoom<8?8:12}px 'Exo 2'`,d.textAlign="center",d.fillText(e.name,t,o+s+18),e.ships.length>0&&zn(e),e.buildQueue.length>0){let a=e.buildQueue[0],i=y[a.type];d.fillStyle=i.color,d.font="bold 14px Orbitron",d.fillText(a.turnsRemaining.toString(),t,o+s+35),e.buildQueue.length>1&&(d.font="10px Exo 2",d.fillStyle="#888",d.fillText(`+${e.buildQueue.length-1}`,t+15,o+s+35))}}function zn(e){let a=e.ships.filter(l=>l.owner==="player"),i=e.ships.filter(l=>l.owner==="enemy");if(a.length>0){let l={};for(let u of a)l[u.type]||(l[u.type]=0),l[u.type]++;let c=0;for(let[u,m]of Object.entries(l)){let p=y[u],w=Math.min(m,5),v=e.y-e.size/2+c*12;for(let S=0;S<w;S++){let f=e.x+e.size+8+S*10;d.fillStyle=p.color,d.shadowColor=p.color,d.shadowBlur=5,d.beginPath(),d.arc(f,v,4,0,Math.PI*2),d.fill(),d.shadowBlur=0}m>5&&(d.fillStyle=p.color,d.font="10px Exo 2",d.textAlign="left",d.fillText(`+${m-5}`,e.x+e.size+8+50,v+4)),c++}}if(i.length>0){let l={};for(let u of i)l[u.type]||(l[u.type]=0),l[u.type]++;let c=0;for(let[u,m]of Object.entries(l)){let p=y[u],w=Math.min(m,5),v=e.y-e.size/2+c*12;for(let S=0;S<w;S++){let f=e.x-e.size-8-S*10;d.fillStyle=p.color,d.shadowColor=p.color,d.shadowBlur=5,d.beginPath(),d.arc(f,v,4,0,Math.PI*2),d.fill(),d.shadowBlur=0}m>5&&(d.fillStyle=p.color,d.font="10px Exo 2",d.textAlign="right",d.fillText(`+${m-5}`,e.x-e.size-8-50,v+4)),c++}}}function Mn(e){let t=n.planets.find(c=>c.id===e.fromPlanetId),o=n.planets.find(c=>c.id===e.targetPlanetId);if(!t||!o)return;let s=1-e.turnsRemaining/e.totalTurns,r=t.x+(o.x-t.x)*s,a=t.y+(o.y-t.y)*s,i=e.ships.length>0?e.ships[0].type:"scout",l=y[i].color;d.strokeStyle=l,d.lineWidth=2,d.setLineDash([8,8]),d.beginPath(),d.moveTo(t.x,t.y),d.lineTo(o.x,o.y),d.stroke(),d.setLineDash([]),d.fillStyle=l,d.shadowColor=l,d.shadowBlur=10,d.beginPath(),d.arc(r,a,8,0,Math.PI*2),d.fill(),d.shadowBlur=0,d.fillStyle="#000",d.font="bold 10px Exo 2",d.textAlign="center",d.fillText(e.ships.length.toString(),r,a+4),d.fillStyle=l,d.font="bold 12px Orbitron",d.fillText(e.turnsRemaining.toString(),r,a+22)}function _n(e){let t=d.createRadialGradient(e.x,e.y,e.size,e.x,e.y,e.size+30);t.addColorStop(0,"rgba(168, 85, 247, 0)"),t.addColorStop(.5,"rgba(168, 85, 247, 0.3)"),t.addColorStop(1,"rgba(168, 85, 247, 0)"),d.fillStyle=t,d.beginPath(),d.arc(e.x,e.y,e.size+30,0,Math.PI*2),d.fill()}function Dn(e,t){let o=parseInt(e.replace("#",""),16),s=Math.round(2.55*t),r=(o>>16)+s,a=(o>>8&255)+s,i=(o&255)+s;return"#"+(16777216+(r<255?r<1?0:r:255)*65536+(a<255?a<1?0:a:255)*256+(i<255?i<1?0:i:255)).toString(16).slice(1)}async function Et(){let{data:{user:e},error:t}=await P.auth.getUser();return t?(console.error("Error getting current user:",t),null):e}async function $n(){let{data:{session:e},error:t}=await P.auth.getSession();return t?(console.error("Error getting session:",t),null):e}async function Ct(e,t,o,s=null){let{data:r,error:a}=await P.from("profiles").select("username").eq("username",o).single();if(r)return{user:null,error:{message:"Username is already taken"}};let{data:i,error:l}=await P.auth.signUp({email:e,password:t});if(l)return{user:null,error:l};if(i.user){let c=s||o,{error:u}=await P.from("profiles").insert({id:i.user.id,username:o,nickname:c,preferred_player_color:"blue",preferred_ai_color:"red",preferred_map_size:"compact",preferred_difficulty:"easy",preferred_influence_transparency:.1,preferred_planet_names:"greek"});if(u)return console.error("Error creating profile:",u),{user:i.user,error:u};q(i.user.id,c)}return{user:i.user,error:null}}async function Bt(e,t){let{data:o,error:s}=await P.auth.signInWithPassword({email:e,password:t});if(s)return{user:null,error:s};if(o.user){let r=await D();if(r)q(o.user.id,r.nickname||r.username);else{console.warn("User authenticated but profile not found during sign in.");let a=o.user.email?.split("@")[0]||"User";q(o.user.id,a)}}return{user:o.user,error:null}}async function Tt(){let{error:e}=await P.auth.signOut();return e?(console.error("Error signing out:",e),!1):(qe(),!0)}async function kt(e){let t=window.location.origin+window.location.pathname,{data:o,error:s}=await P.auth.resetPasswordForEmail(e,{redirectTo:t});return s?(console.error("Error requesting password reset:",s),{success:!1,error:s}):{success:!0,error:null}}async function zt(e){let{data:t,error:o}=await P.auth.updateUser({password:e});return o?(console.error("Error updating password:",o),{success:!1,error:o}):{success:!0,error:null}}async function D(){let e=await Et();if(!e)return null;let{data:t,error:o}=await P.from("profiles").select("*").eq("id",e.id).single();return o?(console.error("Error fetching profile:",o),console.error("Profile fetch failed for user:",e.id),console.error("Error details:",JSON.stringify(o,null,2)),null):t}async function Mt(e){let t=await Et();if(!t)return{success:!1,error:"Not authenticated"};let o={};e.nickname!==void 0&&(o.nickname=e.nickname),e.playerColor!==void 0&&(o.preferred_player_color=e.playerColor),e.aiColor!==void 0&&(o.preferred_ai_color=e.aiColor),e.mapSize!==void 0&&(o.preferred_map_size=e.mapSize),e.difficulty!==void 0&&(o.preferred_difficulty=e.difficulty),e.influenceTransparency!==void 0&&(o.preferred_influence_transparency=e.influenceTransparency),e.planetNames!==void 0&&(o.preferred_planet_names=e.planetNames);let{error:s}=await P.from("profiles").update(o).eq("id",t.id);return s?(console.error("Error updating profile:",s),{success:!1,error:s}):{success:!0,error:null}}function Z(e){e&&(n.playerColor=e.preferred_player_color||"blue",n.aiColor=e.preferred_ai_color||"red",n.mapSize=e.preferred_map_size||"compact",n.difficulty=e.preferred_difficulty||"easy",n.influenceTransparency=e.preferred_influence_transparency||.1,n.planetNameTheme=e.preferred_planet_names||"greek")}async function _t(){try{let e=await $n();if(e?.user){let t=await D();if(t)return q(e.user.id,t.nickname||t.username),Z(t),{authenticated:!0,profile:t};{console.warn("User authenticated but profile not found. Using email for display.");let o=e.user.email?.split("@")[0]||"User";return q(e.user.id,o),{authenticated:!0,profile:null}}}return{authenticated:!1,profile:null}}catch(e){return console.error("Error initializing auth:",e),{authenticated:!1,profile:null}}}function Dt(e){let{data:{subscription:t}}=P.auth.onAuthStateChange((o,s)=>{e(o,s)});return()=>t.unsubscribe()}async function $t(){if(!n.userId)return{easy:null,medium:null,hard:null};let{data:e,error:t}=await P.from("completed_games").select("*").eq("user_id",n.userId).eq("victory",!0).order("final_score",{ascending:!1});if(t)return console.error("Error fetching personal bests:",t),{easy:null,medium:null,hard:null};let o={easy:null,medium:null,hard:null};for(let s of e||[]){let r=s.difficulty;r&&!o[r]&&(o[r]=s)}return o}async function Lt(){let e={easy:[],medium:[],hard:[]};for(let t of["easy","medium","hard"]){let{data:o,error:s}=await P.from("completed_games").select("*").eq("difficulty",t).eq("victory",!0).order("final_score",{ascending:!1}).limit(5);s?console.error(`Error fetching global top 5 for ${t}:`,s):e[t]=o||[]}return e}async function At(e){let{data:t,error:o}=await P.from("completed_games").select("*").eq("id",e).single();return o?(console.error("Error fetching completed game details:",o),null):t}function Ht(e,t,o=!0){let s=[{key:"easy",label:"Easy",color:"#0f8"},{key:"medium",label:"Medium",color:"#fc0"},{key:"hard",label:"Hard",color:"#f44"}],r={compact:"Compact",standard:"Standard",vast:"Vast"},a="";for(let i of s){if(a+='<div class="leaderboard-difficulty-section">',a+=`<div class="leaderboard-difficulty-header ${i.key}">
+            <h3>${i.label}</h3>
+        </div>`,o){let c=e[i.key];if(c){let u=new Date(c.completed_at).toLocaleDateString();a+=`
+                    <div class="leaderboard-personal-best" data-game-id="${c.id}" onclick="window.viewLeaderboardGame('${c.id}')" style="cursor: pointer;">
+                        <div class="pb-label">Your Best</div>
+                        <div class="pb-content">
+                            <span class="pb-score">${c.final_score.toLocaleString()}</span>
+                            <span class="pb-details">${r[c.map_size]||c.map_size} | Turn ${c.final_turn} | ${u}</span>
+                        </div>
+                    </div>
+                `}else a+=`<div class="leaderboard-no-score">No victory yet on ${i.label}</div>`}a+='<div class="leaderboard-global-header">Global Top 5</div>';let l=t[i.key]||[];if(l.length===0)a+='<div class="leaderboard-no-score">No entries yet</div>';else for(let c=0;c<l.length;c++){let u=l[c],m=c+1,p="";m===1?p="gold":m===2?p="silver":m===3&&(p="bronze");let w=new Date(u.completed_at).toLocaleDateString();a+=`
+                    <div class="leaderboard-entry compact" data-game-id="${u.id}" onclick="window.viewLeaderboardGame('${u.id}')">
+                        <div class="leaderboard-rank ${p}">#${m}</div>
+                        <div class="leaderboard-player">
+                            <div class="leaderboard-player-name">${Rt(u.username)}</div>
+                            <div class="leaderboard-player-details">
+                                ${r[u.map_size]||u.map_size} | Turn ${u.final_turn} | ${w}
+                            </div>
+                        </div>
+                        <div class="leaderboard-score">${u.final_score.toLocaleString()}</div>
+                    </div>
+                `}a+="</div>"}return a}function Rt(e){let t=document.createElement("div");return t.textContent=e,t.innerHTML}function Ot(e){let t={easy:"Easy",medium:"Medium",hard:"Hard"},o={compact:"Compact",standard:"Standard",vast:"Vast"};return`
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Player</span>
+            <span class="map-viewer-stat-value">${Rt(e.username)}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Score</span>
+            <span class="map-viewer-stat-value">${e.final_score.toLocaleString()}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Turn</span>
+            <span class="map-viewer-stat-value">${e.final_turn}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Map Size</span>
+            <span class="map-viewer-stat-value">${o[e.map_size]||e.map_size}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Difficulty</span>
+            <span class="map-viewer-stat-value">${t[e.difficulty]||e.difficulty}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Planets Owned</span>
+            <span class="map-viewer-stat-value">${e.planets_owned}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Ships Built</span>
+            <span class="map-viewer-stat-value">${e.ships_built}</span>
+        </div>
+        <div class="map-viewer-stat">
+            <span class="map-viewer-stat-label">Enemy Ships Destroyed</span>
+            <span class="map-viewer-stat-value">${e.enemy_ships_destroyed}</span>
+        </div>
+    `}function qt(e,t,o,s){let r=e.getContext("2d"),{worldWidth:a,worldHeight:i,planets:l,influenceTransparency:c}=t,u=e.width/a,m=e.height/i,p=Math.min(u,m)*.9,w=(e.width-a*p)/2,v=(e.height-i*p)/2;r.fillStyle="#000",r.fillRect(0,0,e.width,e.height);let S={blue:"#0096ff",red:"#ff3232",purple:"#a855f7",green:"#00ff88",white:"#ffffff",orange:"#ff8800"};for(let f of l){let b=w+f.x*p,x=v+f.y*p,k=Math.max(f.size*p*.8,4),_="#444",A="rgba(100, 100, 100, 0.3)";f.owner==="player"?(_=S[o]||"#0096ff",A=_.replace("#","rgba(").replace(/([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})/i,(X,ue,pe,fe)=>`${parseInt(ue,16)}, ${parseInt(pe,16)}, ${parseInt(fe,16)}, 0.4)`)):f.owner==="enemy"&&(_=S[s]||"#ff3232",A=_.replace("#","rgba(").replace(/([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})/i,(X,ue,pe,fe)=>`${parseInt(ue,16)}, ${parseInt(pe,16)}, ${parseInt(fe,16)}, 0.4)`)),r.beginPath(),r.arc(b,x,k*2,0,Math.PI*2),r.fillStyle=A,r.fill(),r.beginPath(),r.arc(b,x,k,0,Math.PI*2),r.fillStyle=_,r.fill(),r.font=`${Math.max(10,12*p)}px "Orbitron", sans-serif`,r.fillStyle="#fff",r.textAlign="center",r.fillText(f.name,b,x+k+12)}}var Gt="personal",Q=null,ce=null;window.addEventListener("DOMContentLoaded",async()=>{console.log("Initializing 4X Space Game...");try{console.log("Calling init()..."),De(),console.log("Calling setupEventListeners()..."),Pt(),console.log("Calling gameLoop()..."),Ee(),console.log("Setting up auth handlers..."),Hn(),console.log("Setting up start screen handlers..."),Rn(),console.log("Setting up leaderboard handlers..."),On(),console.log("Setting up game over handlers..."),qn(),console.log("All handlers setup complete!"),Dt((e,t)=>{e==="PASSWORD_RECOVERY"&&(console.log("Password recovery mode detected"),document.getElementById("authScreen").style.display="flex",document.getElementById("startScreen").style.display="none",document.getElementById("loginForm").style.display="none",document.getElementById("registerForm").style.display="none",document.getElementById("forgotPasswordForm").style.display="none",document.getElementById("updatePasswordForm").style.display="block")})}catch(e){console.error("Error during initialization:",e)}de(),console.log("Auth screen shown - checking authentication in background..."),_t().then(e=>{e.authenticated&&(console.log("User authenticated, showing start screen"),$(e.profile))}).catch(e=>{console.error("Auth initialization failed:",e)}),console.log("Game initialized successfully!")});function de(){document.getElementById("authScreen").style.display="flex",document.getElementById("startScreen").style.display="none",document.getElementById("ui").style.display="none"}function $(e=null){document.getElementById("authScreen").style.display="none",document.getElementById("startScreen").style.display="flex",document.getElementById("ui").style.display="none",n.userId!==null?(document.getElementById("userInfo").style.display="flex",document.getElementById("nicknameDisplay").textContent=n.username||"User",document.getElementById("savedGamesContainer").style.display="block",document.getElementById("leaderboardBtn").style.display="inline-block",Ft(),e&&Ln(e)):(document.getElementById("userInfo").style.display="none",document.getElementById("savedGamesContainer").style.display="none",document.getElementById("leaderboardBtn").style.display="none")}function Ln(e){document.getElementById("playerColorPicker").querySelectorAll(".color-tile").forEach(i=>{i.classList.remove("selected"),i.dataset.color===e.preferred_player_color&&i.classList.add("selected")}),document.getElementById("aiColorPicker").querySelectorAll(".color-tile").forEach(i=>{i.classList.remove("selected"),i.dataset.color===e.preferred_ai_color&&i.classList.add("selected")}),document.querySelectorAll("[data-size]").forEach(i=>{i.classList.remove("selected"),i.dataset.size===e.preferred_map_size&&i.classList.add("selected")}),document.querySelectorAll("[data-difficulty]").forEach(i=>{i.classList.remove("selected"),i.dataset.difficulty===e.preferred_difficulty&&i.classList.add("selected")});let s=document.getElementById("transparencySlider"),r=Math.round((e.preferred_influence_transparency||.1)*100);s.value=r,document.getElementById("transparencyValue").textContent=`${r}%`;let a=e.preferred_planet_names||"greek";document.querySelectorAll("[data-planet-names]").forEach(i=>{i.classList.remove("selected"),i.dataset.planetNames===a&&i.classList.add("selected")}),V()}var le=[],U=!1,Nt=2;async function Ft(){let e=await pt(),t=document.getElementById("savedGamesList"),o=document.getElementById("savedGamesMoreBtn");if(!e.success||e.saves.length===0){t.innerHTML='<p class="no-saves">No saved games</p>',o.style.display="none";return}le=e.saves,U=!1,Vt()}function Vt(){let e=document.getElementById("savedGamesList"),t=document.getElementById("savedGamesMoreBtn"),o=U?le:le.slice(0,Nt);e.innerHTML=o.map(s=>{let r=new Date(s.updated_at).toLocaleDateString();return`
+            <div class="saved-game-item" data-save-id="${s.id}">
+                <div class="save-info">
+                    <span class="save-turn">Turn ${s.current_turn}</span>
+                    <span class="save-details">${s.map_size} | ${s.difficulty}</span>
+                    <span class="save-date">${r}</span>
+                </div>
+                <div class="save-stats">
+                    <span class="planets-owned">\u{1FA90} ${s.player_planets}</span>
+                    <span class="score">\u2B50 ${s.player_score}</span>
+                </div>
+                <div class="save-actions">
+                    <button class="resume-btn" onclick="resumeSavedGame('${s.id}')">RESUME</button>
+                    <button class="delete-btn" onclick="confirmDeleteSave('${s.id}')">\u2715</button>
+                </div>
+            </div>
+        `}).join(""),le.length>Nt?(t.style.display="block",t.textContent=U?"Show Less":"More"):t.style.display="none"}function An(){U=!U,Vt()}function Hn(){document.getElementById("loginBtn").addEventListener("click",async()=>{let e=document.getElementById("loginEmail").value,t=document.getElementById("loginPassword").value,o=document.getElementById("loginError");if(!e||!t){o.textContent="Please enter email and password";return}o.textContent="";let s=await Bt(e,t);if(s.error)o.textContent=s.error.message;else{let r=await D();Z(r),$(r)}}),document.getElementById("registerBtn").addEventListener("click",async()=>{let e=document.getElementById("registerUsername").value,t=document.getElementById("registerEmail").value,o=document.getElementById("registerPassword").value,s=document.getElementById("registerError");if(!e||!t||!o){s.textContent="Please fill in all fields";return}if(o.length<6){s.textContent="Password must be at least 6 characters";return}s.textContent="";let r=await Ct(t,o,e);if(r.error)s.textContent=r.error.message;else{let a=await D();Z(a),$(a)}}),document.getElementById("showRegister").addEventListener("click",e=>{e.preventDefault(),document.getElementById("loginForm").style.display="none",document.getElementById("registerForm").style.display="block"}),document.getElementById("showLogin").addEventListener("click",e=>{e.preventDefault(),document.getElementById("registerForm").style.display="none",document.getElementById("loginForm").style.display="block"}),document.getElementById("guestBtn").addEventListener("click",()=>{$(null)}),document.getElementById("logoutBtn").addEventListener("click",async()=>{await Tt(),de()}),document.getElementById("showForgotPassword").addEventListener("click",e=>{e.preventDefault(),document.getElementById("loginForm").style.display="none",document.getElementById("forgotPasswordForm").style.display="block",document.getElementById("resetRequestError").textContent="",document.getElementById("resetRequestSuccess").textContent=""}),document.getElementById("backToLogin").addEventListener("click",e=>{e.preventDefault(),document.getElementById("forgotPasswordForm").style.display="none",document.getElementById("loginForm").style.display="block"}),document.getElementById("resetRequestBtn").addEventListener("click",async()=>{let e=document.getElementById("resetEmail").value,t=document.getElementById("resetRequestError"),o=document.getElementById("resetRequestSuccess");if(!e){t.textContent="Please enter your email",o.textContent="";return}t.textContent="",o.textContent="";let s=await kt(e);s.success?o.textContent="Reset link sent! Check your email.":t.textContent=s.error?.message||"Failed to send reset link"}),document.getElementById("updatePasswordBtn").addEventListener("click",async()=>{let e=document.getElementById("newPassword").value,t=document.getElementById("confirmPassword").value,o=document.getElementById("updatePasswordError");if(!e||!t){o.textContent="Please fill in both fields";return}if(e.length<6){o.textContent="Password must be at least 6 characters";return}if(e!==t){o.textContent="Passwords do not match";return}o.textContent="";let s=await zt(e);if(s.success){let r=await D();r?(Z(r),$(r)):de()}else o.textContent=s.error?.message||"Failed to update password"})}function Rn(){document.getElementById("leaderboardBtn").addEventListener("click",()=>{Wt()}),document.getElementById("savedGamesMoreBtn").addEventListener("click",()=>{An()}),document.getElementById("editNicknameBtn").addEventListener("click",()=>{let e=document.getElementById("nicknameDisplay").textContent;document.getElementById("nicknameInput").value=e,document.getElementById("nicknameError").textContent="",document.getElementById("nicknameEditDialog").style.display="flex"}),document.getElementById("saveNicknameBtn").addEventListener("click",async()=>{let e=document.getElementById("nicknameInput").value.trim(),t=document.getElementById("nicknameError");if(!e){t.textContent="Nickname cannot be empty";return}if(e.length>20){t.textContent="Nickname must be 20 characters or less";return}t.textContent="",(await Mt({nickname:e})).success?(document.getElementById("nicknameDisplay").textContent=e,document.getElementById("nicknameEditDialog").style.display="none"):t.textContent="Failed to update nickname"}),document.getElementById("cancelNicknameBtn").addEventListener("click",()=>{document.getElementById("nicknameEditDialog").style.display="none"})}function On(){document.getElementById("replayFromViewerBtn").addEventListener("click",()=>{ce&&Gn(ce)}),document.getElementById("confirmDeleteBtn").addEventListener("click",async()=>{Q&&(await ut(Q),Q=null,document.getElementById("deleteConfirmDialog").style.display="none",Ft())}),document.getElementById("cancelDeleteBtn").addEventListener("click",()=>{Q=null,document.getElementById("deleteConfirmDialog").style.display="none"})}function qn(){document.getElementById("replaySameMapBtn").addEventListener("click",()=>{document.getElementById("gameOverScreen").style.display="none",he(),z(),document.getElementById("ui").style.display="flex",E()}),document.getElementById("newGameBtn").addEventListener("click",()=>{document.getElementById("gameOverScreen").style.display="none",oe(),n.userId?D().then(e=>{$(e)}):$(null)}),document.getElementById("gameOverLeaderboardBtn").addEventListener("click",()=>{Wt()}),document.getElementById("mainMenuBtn").addEventListener("click",async()=>{if(document.getElementById("gameOverScreen").style.display="none",oe(),Ge(),n.userId){let e=await D();$(e)}else de()})}async function Wt(){let e=document.getElementById("leaderboardPanel");e.style.display="flex",Gt="personal",await Yt("personal")}async function Yt(e){Gt=e;let t=document.getElementById("leaderboardContent");t.innerHTML='<p class="loading">Loading...</p>',document.querySelectorAll(".leaderboard-tab").forEach(r=>{r.classList.remove("active"),r.dataset.tab===e&&r.classList.add("active")});let o=e==="personal"?await $t():{easy:null,medium:null,hard:null},s=await Lt();t.innerHTML=Ht(o,s,e==="personal")}async function Nn(e){let t=await At(e);if(!t){console.error("Failed to load game details");return}ce=t,document.getElementById("mapViewerTitle").textContent=`${t.username}'s Victory`,document.getElementById("mapViewerInfo").innerHTML=Ot(t);let o=document.getElementById("mapViewerCanvas");qt(o,t.final_map_state,t.player_color,t.ai_color),document.getElementById("mapViewerModal").style.display="flex"}function Gn(e){document.getElementById("mapViewerModal").style.display="none",document.getElementById("leaderboardPanel").style.display="none",document.getElementById("gameOverScreen").style.display="none",n.mapSize=e.map_size,n.difficulty=e.difficulty,n.playerColor=e.player_color,n.aiColor=e.ai_color,n.influenceTransparency=e.influence_transparency||.1,oe(),Ne(e.map_seed),he(),z(),document.getElementById("startScreen").style.display="none",document.getElementById("ui").style.display="flex",E()}window.resumeSavedGame=async e=>{let t=await dt(e);t.success?(z(),document.getElementById("startScreen").style.display="none",document.getElementById("ui").style.display="flex",E()):console.error("Failed to load saved game:",t.error)};window.confirmDeleteSave=e=>{Q=e,document.getElementById("deleteConfirmDialog").style.display="flex"};window.closeLeaderboard=()=>{document.getElementById("leaderboardPanel").style.display="none"};window.switchLeaderboardTab=e=>{Yt(e)};window.viewLeaderboardGame=Nn;window.closeMapViewer=()=>{document.getElementById("mapViewerModal").style.display="none",ce=null};})();
+</script>
+</body>
+
+</html>
+<!-- Third-party notices
+d3-delaunay:
+Copyright 2018-2026 Observable, Inc.
+Copyright 2021 Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+
+delaunator:
+ISC License
+
+Copyright (c) 2026, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+
+robust-predicates:
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org>
+
+-->
